@@ -27,9 +27,10 @@ export default function Guide() {
 
       <Section title="What it is">
         <p>
-          A <b>pre-consultation assistant</b>. Before you see a doctor, you chat with Asha in English, Hindi or Marathi, optionally upload a lab report, and answer a few
-          questions. You get an emergency check, your report explained against official guidelines, your risk for 5 conditions (with an honest “not sure”), and a
-          one-page brief for your doctor. It does <b>not</b> diagnose or suggest medicines.
+          A <b>multilingual AI health assistant</b> that does three things: <b>explains your lab report</b> against medical guidelines, <b>screens your risk</b> for
+          5 chronic diseases (diabetes, high BP, heart disease, stroke, asthma) with calibrated ML, and <b>keeps your health record</b> so you can track values and
+          share a summary with a doctor. It works in English, Hindi and Marathi. It is <b>screening and decision support</b>: it never gives a final diagnosis or
+          suggests medicines, and emergencies are always sent to 112 / 108.
         </p>
       </Section>
 

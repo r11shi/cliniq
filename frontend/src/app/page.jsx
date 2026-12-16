@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { ArrowRight, FileText, ListChecks, MessageCircleHeart, ShieldAlert, Stethoscope } from "lucide-react";
+import { Activity, ArrowRight, FileSearch, FolderHeart, Share2, Stethoscope } from "lucide-react";
 import { api } from "@/lib/api";
 import { useLang } from "@/lib/strings";
 import Asha from "@/components/cliniq/Asha";
@@ -23,7 +23,7 @@ export default function Landing() {
       <header className="mx-auto flex max-w-6xl items-center gap-4 px-5 py-5">
         <Logo />
         <nav className="ml-8 hidden gap-6 text-sm font-semibold text-muted-foreground md:flex">
-          <a href="#how" className="hover:text-foreground">How it works</a>
+          <a href="#how" className="hover:text-foreground">Features</a>
           <Link href="/guide/" className="hover:text-foreground">Guide</Link>
           <Link href="/evidence/" className="hover:text-foreground">Results</Link>
           <Link href="/doctor/" className="hover:text-foreground">For doctors</Link>
@@ -42,19 +42,19 @@ export default function Landing() {
       {/* Hero */}
       <section className="mx-auto grid max-w-6xl items-center gap-10 px-5 pb-16 pt-8 md:grid-cols-[1.1fr_1fr] md:pt-14">
         <div>
-          <span className="chip">Before your doctor visit · English · हिन्दी · मराठी</span>
+          <span className="chip">AI report reader · Risk screening · Health record</span>
           <h1 className="mt-5 text-[42px] font-extrabold leading-[1.05] tracking-tight sm:text-6xl">
-            Walk into your doctor&apos;s visit <span className="text-primary">prepared.</span>
+            Know what your health report <span className="text-primary">really says.</span>
           </h1>
           <p className="mt-5 max-w-xl text-lg text-muted-foreground">
-            Chat with Asha for five minutes. Tell her how you feel and share your blood report. She checks for warning signs, explains your values in plain words,
-            and prepares a one-page brief for your doctor.
+            Upload a blood report or describe how you feel, in English, हिन्दी or मराठी. Asha explains every value against medical guidelines, screens your risk
+            for diabetes, high BP, heart disease, stroke and asthma, and keeps it all in your health record, ready to share with a doctor.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
-            <Link href="/chat/" className="btn-primary h-12 px-7 text-[15px]">Talk to Asha <ArrowRight className="size-4" /></Link>
+            <Link href="/chat/" className="btn-primary h-12 px-7 text-[15px]">Check my report <ArrowRight className="size-4" /></Link>
             <Link href="/doctor/" className="btn-ghost h-12 px-6 text-[15px]"><Stethoscope className="size-4" /> I&apos;m a doctor</Link>
           </div>
-          <p className="mt-4 text-xs text-muted-foreground">Free · No sign-up needed · Not a diagnosis · Emergency: 112 / 108</p>
+          <p className="mt-4 text-xs text-muted-foreground">Free · No sign-up needed · Screening, not a final diagnosis · Emergency: 112 / 108</p>
         </div>
 
         {/* Chat preview */}
@@ -65,7 +65,7 @@ export default function Landing() {
               <Asha size={44} />
               <div>
                 <p className="font-bold leading-tight">Asha</p>
-                <p className="text-xs text-muted-foreground">Online · Your visit-prep guide</p>
+                <p className="text-xs text-muted-foreground">Online · Your health report assistant</p>
               </div>
             </div>
             <Preview who="asha">Hi! Tell me what&apos;s bothering you, or share your report 🙂</Preview>
@@ -77,7 +77,7 @@ export default function Landing() {
                 <span className="rounded-full bg-accent px-2.5 py-0.5 text-[11px] font-bold text-accent-foreground">Stroke · not flagged</span>
               </span>
             </Preview>
-            <Preview who="asha" mood="celebrate">Your doctor brief is ready. Show this QR at the clinic ✅</Preview>
+            <Preview who="asha" mood="celebrate">Saved to your health record. Share it with your doctor by QR ✅</Preview>
           </div>
         </div>
       </section>
@@ -101,14 +101,14 @@ export default function Landing() {
 
       {/* How */}
       <section id="how" className="mx-auto max-w-6xl px-5 py-20">
-        <p className="label-caps text-primary">How it works</p>
-        <h2 className="mt-2 max-w-2xl text-3xl font-extrabold tracking-tight">A five-minute chat before a five-minute consultation.</h2>
+        <p className="label-caps text-primary">What ClinIQ does</p>
+        <h2 className="mt-2 max-w-2xl text-3xl font-extrabold tracking-tight">Understand. Screen. Keep track.</h2>
         <div className="mt-8 grid gap-4 md:grid-cols-4">
           {[
-            [MessageCircleHeart, "Tell Asha", "Type or speak in your language. She shows what she understood."],
-            [ShieldAlert, "Safety first", "Emergency signs are checked by fixed rules, before any AI. If needed: call 112 / 108."],
-            [ListChecks, "A few questions", "Only the questions that reduce uncertainty the most. Usually 4–6."],
-            [FileText, "Results + brief", "Plain-language results and a one-page brief your doctor can scan by QR."],
+            [FileSearch, "Understand your report", "Upload a PDF or photo. Every value is read, shown with its source line, and explained against ADA, ACC/AHA and WHO guidelines."],
+            [Activity, "Screen your risk", "Calibrated risk for 5 chronic diseases from models trained on 17,961 real people. It says “uncertain” when it can't tell."],
+            [FolderHeart, "Keep your health record", "Every check-up is saved. See your HbA1c, BP and cholesterol change over time, on any device."],
+            [Share2, "Share with a doctor", "One tap makes a structured doctor summary with a QR code, where every line is traceable to your data."],
           ].map(([Icon, title, body], n) => (
             <div key={title} className="panel p-6">
               <div className="flex items-center justify-between">
@@ -138,7 +138,7 @@ export default function Landing() {
           </div>
           <div className="space-y-2.5">
             {[
-              ["Safety rules", "Emergencies in EN / HI / MR, independent of any AI"],
+              ["Safety rules", "Emergency signs in EN / HI / MR trigger 112 / 108 advice, independent of any AI"],
               ["Guideline checker", "ADA, ACC/AHA, WHO thresholds for your lab values"],
               ["Calibrated ML", "Trained 2013–16, tested on 2017–18. Says “uncertain” when unsure"],
               ["Gemini · Gemma · MedGemma", "Understand Hindi/Marathi, explain, write the doctor brief"],
@@ -154,7 +154,7 @@ export default function Landing() {
       </section>
 
       <footer className="mx-auto max-w-6xl px-5 pb-10 text-xs text-muted-foreground">
-        ClinIQ prepares you for a doctor visit. It does not diagnose or prescribe. In an emergency call 112 or 108. Major Project I · 2026–27.
+        ClinIQ explains lab reports and screens risk. It is decision support, not a final diagnosis or a prescription. In an emergency call 112 or 108. Major Project I · 2026–27.
       </footer>
     </div>
   );

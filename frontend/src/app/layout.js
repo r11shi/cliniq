@@ -5,9 +5,8 @@ import { LanguageProvider } from "@/lib/strings";
 import AppShell from "@/components/AppShell";
 
 export const metadata = {
-  title: "ClinIQ · Asha, your visit-prep guide",
-  description:
-    "Chat in English, Hindi or Marathi. Upload a lab report. ClinIQ checks warning signs, explains your values, asks the questions your doctor will ask, and hands your doctor a brief where every line is sourced.",
+  title: "ClinIQ · Understand your lab report, screen your risk, keep your health record",
+  description: "Multilingual AI health assistant: explains blood reports against medical guidelines, screens risk for diabetes, hypertension, heart disease, stroke and asthma with calibrated ML, and keeps a shareable health record.",
 };
 
 export default function RootLayout({ children }) {

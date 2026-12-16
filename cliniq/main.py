@@ -1,4 +1,4 @@
-"""ClinIQ API: pre-consultation copilot.
+"""ClinIQ API: multilingual lab-report interpretation, chronic-disease risk screening and health record.
 
 Patients (or a health worker with them) add a lab report, describe symptoms in
 English, Hindi or Marathi and answer adaptive questions. The engine returns
@@ -488,6 +488,24 @@ def claim(sid: str):
     return {"claimed": True}
 
 
+RECORD_KEYS = ["hba1c", "glucose", "sbp", "dbp", "total_chol", "hdl", "triglycerides", "bmi", "hemoglobin", "creatinine"]
+
+
+def record(sid, state):
+    """One health-record entry: date, key values, guideline flags and screening results."""
+    values = plain_values(state)
+    out = {"id": sid, "created": state["created"], "title": (state.get("texts") or [""])[0][:80],
+           "safety": redflags.evaluate(set(state["acute"]), values, state["texts"])["level"],
+           "values": {k: values[k] for k in RECORD_KEYS if k in values},
+           "findings": [f for f in guidelines.interpret(values, values.get("male")) if f.get("level") != "normal"][:4],
+           "screening": []}
+    if "age" in values and "male" in values:
+        result = risk.assess(values)
+        out["screening"] = [{"condition": c["condition"], "status": c["status"], "probability": c["probability"]}
+                            for c in result.get("conditions", [])]
+    return out
+
+
 @app.get("/api/me/sessions")
 def my_sessions():
     user = me_or_401()
@@ -495,8 +513,23 @@ def my_sessions():
     for sid in store().owned(user["id"])[:50]:
         state = store().get(sid)
         if state:
-            out.append({"id": sid, "created": state["created"], "title": (state.get("texts") or [""])[0][:80],
-                        "safety": redflags.evaluate(set(state["acute"]), plain_values(state), state["texts"])["level"]})
+            out.append(record(sid, state))
+    return out
+
+
+class RecordIds(BaseModel):
+    ids: list[str] = Field(max_length=50)
+
+
+@app.post("/api/records")
+def records(body: RecordIds):
+    """Record entries for a guest's check-ups on this device (each still needs access rights)."""
+    out = []
+    for sid in body.ids:
+        try:
+            out.append(record(sid, load(sid)))
+        except HTTPException:
+            continue
     return out
 
 

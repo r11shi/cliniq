@@ -1,16 +1,30 @@
 # ClinIQ in 5 minutes
 
 ## What it is
-A **pre-consultation assistant**. Before you see a doctor, you chat with Asha (ClinIQ's assistant) in
-English, Hindi or Marathi. You tell her your age and how you feel, optionally upload a lab report,
-and answer a few short questions. You get:
+**ClinIQ is a multilingual AI health assistant for lab reports and chronic-disease risk.**
+You chat with Asha in English, Hindi or Marathi, upload a blood report or describe how you feel, and get:
 
-1. **Emergency check first.** If anything sounds dangerous (chest pain at rest, stroke signs…) it says "call 112/108" immediately.
-2. **What your report says.** Each lab value compared with the official guideline (ADA, ACC/AHA, WHO…).
-3. **Your risk for 5 conditions:** diabetes, high blood pressure, heart disease, stroke and asthma, with an honest "not sure" when the data is too thin.
-4. **A one-page doctor brief** you can share by QR code, so the doctor gets a clean summary in 30 seconds.
+1. **Your report explained.** Every value is read from the PDF or photo, shown with its source line, and compared with official guidelines (ADA, ACC/AHA, WHO…), in plain words.
+2. **Risk screening for 5 chronic diseases:** diabetes, hypertension, heart disease, stroke and asthma. The percentages are calibrated, and it says "uncertain" when the data is too thin.
+3. **Safety first.** Emergency signs (chest pain at rest, stroke signs…) immediately trigger "call 112 / 108".
+4. **A personal health record.** Every check-up is saved; you can see HbA1c, BP and cholesterol change over time on any device (with sign-in).
+5. **Share with a doctor.** A one-page structured summary (SOAP format) with a QR code, where every line is traceable to your data.
 
-It does **not** diagnose and never suggests medicines. It helps you walk in prepared.
+It is **screening and clinical decision support**, not a final diagnosis, and it never prescribes.
+
+## The pitch (30 seconds)
+> Most Indians get lab reports they can't read, in a language they don't think in. Chronic diseases like diabetes and
+> hypertension go unnoticed for years. ClinIQ reads the report, explains it in Hindi/Marathi/English, screens risk for
+> five chronic diseases using ML validated on real national survey data, and keeps a health record the patient can share
+> with any doctor. LLMs handle language; validated ML handles numbers; fixed rules handle emergencies.
+
+## Questions externals will ask, and the answers
+- **"Is this a diagnosis app?"** It is diagnostic *support*: screening plus report interpretation. A screening tool that says "discuss this with a doctor" is the medically and legally correct claim for software that is not clinically validated. This is how real products in this space are positioned.
+- **"Why not just ask ChatGPT?"** A plain chatbot invents numbers and can't tell you how accurate it is. Here every number comes from a model with a measured AUROC on unseen data, and every sentence is checked against facts.
+- **"Where is the ML?"** Five calibrated risk models (gradient boosting and logistic regression), conformal uncertainty, and an information-gain question selector. All are trained and tested on CDC NHANES data.
+- **"Where is MedGemma?"** It is benchmarked on MedQA, PubMedQA and MedMCQA, and it is the first choice for writing doctor summaries when a server is available.
+- **"Is it accurate?"** See the numbers below. Each comes with a 95% confidence interval and a baseline.
+- **"Indian context?"** Hindi and Marathi, Asian BMI cut-offs, 112/108, and a subgroup check on Asian participants (diabetes AUROC 0.94).
 
 ## How it works (simple version)
 Think of it as a team where each member only does what they are good at:

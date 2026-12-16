@@ -40,7 +40,7 @@ function BriefInner() {
       <div className="space-y-6">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <p className="text-xs uppercase tracking-wide text-muted-foreground">ClinIQ pre-consultation brief</p>
+            <p className="text-xs uppercase tracking-wide text-muted-foreground">ClinIQ health summary for clinician</p>
             <h1 className="text-2xl font-semibold">
               {v.age ? `${v.age.value}-year-old ` : ""}{v.male ? (v.male.value ? "man" : "woman") : "patient"}
             </h1>

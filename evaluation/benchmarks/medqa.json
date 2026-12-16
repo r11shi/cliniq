@@ -1,0 +1,57 @@
+{
+  "dataset": "GBaker/MedQA-USMLE-4-options",
+  "split": "test",
+  "file": "phrases_no_exclude_test.jsonl",
+  "model": "google/medgemma-2-E4B-it",
+  "runtime": "llama.cpp server, GGUF Q4_K_M (ggml-org/medgemma-2-E4B-it-GGUF), CPU",
+  "n": 1273,
+  "correct": 833,
+  "accuracy": 0.6544,
+  "wilson_95": [
+    0.6278,
+    0.68
+  ],
+  "seed": 42,
+  "sample": "first 1273 after random.Random(42).shuffle of the full split",
+  "sample_ids_sha256": "8d62c8d2ad8548b79260ec1ae53ecca72037ea50093347fcc65842c599bea8f5",
+  "decoding": "direct answer, no chain of thought: assistant prefilled with 'The answer is \"'; prediction = valid label with the highest next-token log-probability (top 20); thinking off",
+  "invalid": 0,
+  "prediction_counts": {
+    "B": 285,
+    "A": 334,
+    "D": 214,
+    "C": 440
+  },
+  "gold_counts": {
+    "D": 265,
+    "C": 346,
+    "A": 353,
+    "B": 309
+  },
+  "per_class": {
+    "A": {
+      "n": 353,
+      "recall": 0.6572
+    },
+    "B": {
+      "n": 309,
+      "recall": 0.6181
+    },
+    "C": {
+      "n": 346,
+      "recall": 0.7601
+    },
+    "D": {
+      "n": 265,
+      "recall": 0.5547
+    }
+  },
+  "majority_class_baseline": {
+    "label": "A",
+    "accuracy": 0.2773
+  },
+  "chance": 0.25,
+  "median_seconds": 2.39,
+  "run_date": "2026-12-16",
+  "trace": "medqa-trace.jsonl"
+}

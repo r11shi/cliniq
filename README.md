@@ -1,25 +1,24 @@
-# ClinIQ — understand your report, walk into your doctor visit prepared
+# ClinIQ: understand your lab report, screen your risk, keep your health record
 
 **Live demo:** https://cliniq-rr4u.onrender.com (free Render instance: the first load after idle takes about a minute)
 
 ## The problem
 
-In India, people often get a blood test report (HbA1c, sugar, cholesterol, CBC, kidney panel) from a diagnostic lab **before** they see a doctor, and the OPD consultation then lasts a few minutes. Patients don't know which values matter or whether they should go today, and they forget symptoms and family history in the room. Generic symptom checkers ask 40 fixed questions in English and give a list of diseases.
+In India most people get blood test reports (HbA1c, sugar, cholesterol, CBC, kidney panel) they cannot interpret, usually in English, and chronic diseases like diabetes and hypertension stay undetected for years. Reports pile up in WhatsApp chats with no history, and generic symptom checkers ask 40 fixed questions and output a list of diseases with no measured accuracy.
 
 ## What ClinIQ does
 
-A chat assistant, in **English, हिन्दी or मराठी** (typed or spoken), that runs a five-minute pre-consultation check-up:
+A multilingual AI health assistant, *Asha*, in **English, हिन्दी or मराठी** (typed or spoken):
 
-1. **Listens.** You describe what's wrong in your own words. It extracts readings, symptoms and history, and shows you what it understood.
-2. **Reads your report.** Upload a PDF or photo. Every value is shown with the exact report line it came from, and you confirm it.
-3. **Checks warning signs first.** Stroke, heart-attack, breathing, hypertensive and glucose emergencies are detected by fixed rules on your own words and values, even if every AI is down.
-4. **Asks only what matters.** Each follow-up question is the one with the highest *expected information gain* across five conditions. Usually 1–6 questions, not 40.
-5. **Explains.** Guideline findings (ADA, ACC/AHA, NCEP, WHO), calibrated estimates for diabetes, high BP, heart disease, stroke and asthma, and a plain-language explanation where every sentence cites its source.
-6. **Hands over.** A SOAP-format doctor brief with a QR code. The doctor opens it, checks each line against its source and adds notes.
+1. **Explains your lab report.** Upload a PDF or photo. Every value is shown with the exact line it came from, you confirm it, and it is compared with ADA, ACC/AHA, NCEP and WHO guidelines in plain words.
+2. **Screens risk for 5 chronic diseases** (diabetes, hypertension, heart disease, stroke, asthma) with calibrated ML validated on real national survey data. It says "uncertain" when it can't tell, and asks only the follow-up questions with the highest *expected information gain*.
+3. **Checks warning signs first.** Emergencies are detected by fixed multilingual rules on your own words and values, even if every AI is down.
+4. **Keeps your health record.** Check-ups are saved, with key values (HbA1c, BP, cholesterol…) tracked over time; signing in makes the record available on any device.
+5. **Shares with a doctor.** A SOAP-format summary with a QR code; the doctor checks each line against its source and adds notes.
 
-**Who uses it:** patients before a visit, community health workers doing intake with a patient, and doctors (a "For doctors" mode opens shared briefs or runs a case directly).
+**Who uses it:** people with a new lab report or a chronic-disease concern, community health workers screening patients, and doctors (a "For doctors" mode opens shared summaries or runs a case directly).
 
-It does **not** diagnose or prescribe.
+It is **screening and clinical decision support**, not a final diagnosis, and it never prescribes.
 
 **New here? Read [GUIDE.md](GUIDE.md)** (also in the app under *How it works*): what it is, the method and the numbers, in 5 minutes.
 
