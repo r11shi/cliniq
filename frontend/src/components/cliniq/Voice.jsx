@@ -30,8 +30,8 @@ export default function Voice({ onText }) {
     setOn(true);
   };
   return (
-    <button type="button" onClick={toggle} className={`inline-flex h-10 items-center gap-2 rounded-lg border px-3 text-sm ${on ? "border-red-500 text-red-600" : "hover:bg-accent"}`}>
-      {on ? <MicOff className="size-4" /> : <Mic className="size-4" />} {on ? t("listening") : t("speak")}
+    <button type="button" onClick={toggle} title={on ? t("listening") : t("speak")} className={`inline-flex h-10 shrink-0 items-center gap-2 rounded-full px-3 text-sm font-semibold ${on ? "bg-red-500/10 text-red-600" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}>
+      {on ? <MicOff className="size-4" /> : <Mic className="size-5" />} <span className={on ? "" : "hidden sm:inline"}>{on ? t("listening") : t("speak")}</span>
     </button>
   );
 }

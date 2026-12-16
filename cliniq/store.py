@@ -1,7 +1,8 @@
 """Session storage: SQLite by default, Postgres when DATABASE_URL is set.
 
-Session bodies are encrypted with Fernet when RECORD_KEY is set. No names or
-emails are collected; a session is reachable only through its random ID.
+Session bodies are encrypted with Fernet when RECORD_KEY is set. Guests need no
+account: a guest session is reachable only through its random ID. A signed-in
+user's sessions are linked to the account and can only be opened with its token.
 """
 import base64
 import hashlib
@@ -37,6 +38,9 @@ class Store:
         with self.connect() as c:
             c.execute("CREATE TABLE IF NOT EXISTS sessions (id TEXT PRIMARY KEY, body TEXT NOT NULL, updated DOUBLE PRECISION NOT NULL)")
             c.execute("CREATE TABLE IF NOT EXISTS shares (token TEXT PRIMARY KEY, session_id TEXT NOT NULL, created DOUBLE PRECISION NOT NULL)")
+            c.execute("CREATE TABLE IF NOT EXISTS users (id TEXT PRIMARY KEY, email TEXT UNIQUE NOT NULL, name TEXT NOT NULL, "
+                      "password TEXT NOT NULL, created DOUBLE PRECISION NOT NULL)")
+            c.execute("CREATE TABLE IF NOT EXISTS owners (session_id TEXT PRIMARY KEY, user_id TEXT NOT NULL, created DOUBLE PRECISION NOT NULL)")
 
     def connect(self):
         if self.url:
@@ -70,6 +74,7 @@ class Store:
     def delete(self, sid):
         with _lock, self.connect() as c:
             c.execute(self.q("DELETE FROM shares WHERE session_id = ?"), (sid,))
+            c.execute(self.q("DELETE FROM owners WHERE session_id = ?"), (sid,))
             c.execute(self.q("DELETE FROM sessions WHERE id = ?"), (sid,))
 
     def share(self, token, sid):
@@ -80,3 +85,37 @@ class Store:
         with _lock, self.connect() as c:
             row = c.execute(self.q("SELECT session_id FROM shares WHERE token = ?"), (token,)).fetchone()
         return row[0] if row else None
+
+    # Accounts. Passwords are stored as salted PBKDF2 hashes (see auth.py), never in plain text.
+    def add_user(self, uid, email, name, password_hash):
+        with _lock, self.connect() as c:
+            if c.execute(self.q("SELECT 1 FROM users WHERE email = ?"), (email,)).fetchone():
+                return False
+            c.execute(self.q("INSERT INTO users (id, email, name, password, created) VALUES (?, ?, ?, ?, ?)"),
+                      (uid, email, name, password_hash, time.time()))
+        return True
+
+    def user_by_email(self, email):
+        with _lock, self.connect() as c:
+            row = c.execute(self.q("SELECT id, email, name, password FROM users WHERE email = ?"), (email,)).fetchone()
+        return dict(zip(["id", "email", "name", "password"], row)) if row else None
+
+    def user(self, uid):
+        with _lock, self.connect() as c:
+            row = c.execute(self.q("SELECT id, email, name FROM users WHERE id = ?"), (uid,)).fetchone()
+        return dict(zip(["id", "email", "name"], row)) if row else None
+
+    def own(self, sid, uid):
+        with _lock, self.connect() as c:
+            c.execute(self.q("DELETE FROM owners WHERE session_id = ?"), (sid,))
+            c.execute(self.q("INSERT INTO owners (session_id, user_id, created) VALUES (?, ?, ?)"), (sid, uid, time.time()))
+
+    def owner(self, sid):
+        with _lock, self.connect() as c:
+            row = c.execute(self.q("SELECT user_id FROM owners WHERE session_id = ?"), (sid,)).fetchone()
+        return row[0] if row else None
+
+    def owned(self, uid):
+        with _lock, self.connect() as c:
+            rows = c.execute(self.q("SELECT session_id FROM owners WHERE user_id = ? ORDER BY created DESC"), (uid,)).fetchall()
+        return [r[0] for r in rows]

@@ -67,7 +67,7 @@ export const STRINGS = {
     needProfile: "आपकी तुलना आपके जैसे लोगों से करने के लिए कुछ बुनियादी जानकारी चाहिए।",
     age: "उम्र", sex: "लिंग", male: "पुरुष", female: "महिला", height: "लंबाई (सेमी)", weight: "वज़न (किलो)", save: "आगे बढ़ें",
     emergencyCheck: "क्या अभी आपको इनमें से कुछ है?",
-    reportAsk: "क्या आपके पास हाल की ब्लड टेस्ट रिपोर्ट है? PDF या साफ़ फोटो चलेगी। इस्तेमाल से पहले मैं हर मान आपको दिखाऊंगा।",
+    reportAsk: "क्या आपके पास हाल की ब्लड टेस्ट रिपोर्ट है? PDF या साफ़ फोटो चलेगी। इस्तेमाल से पहले मैं हर मान आपको दिखाऊंगी।",
     upload: "रिपोर्ट अपलोड करें", noReport: "मेरे पास नहीं है", reading: "रिपोर्ट पढ़ी जा रही है…",
     confirmValues: "मैंने ये मान पढ़े। कृपया अपनी रिपोर्ट से मिलाएं।", useValues: "सही है",
     noValuesFound: "इस फ़ाइल में समर्थित मान नहीं मिले। आप उन्हें टाइप कर सकते हैं।",
@@ -135,6 +135,54 @@ export const STRINGS = {
     c_diabetes: "मधुमेह (शुगर)", c_hypertension: "उच्च रक्तदाब", c_heart_disease: "हृदयविकार", c_stroke: "स्ट्रोक (पूर्वी झालेला)", c_asthma: "दमा",
   },
 };
+
+
+// Asha (the assistant character), accounts and the guided flow. Merged over the base strings.
+const EXTRA = {
+  en: {
+    hello: "Hi, I'm Asha 👋",
+    helloSub: "I help you get ready for your doctor visit. Tell me how you feel or share a blood report. In about 5 minutes you'll have a clear summary and a one-page brief for your doctor.",
+    ashaRole: "Your visit-prep guide", online: "Online", thinking: "Asha is thinking",
+    startHint: "Tap one to start, or type below",
+    stepAbout: "About you", stepReport: "Report", stepQuestions: "Questions", stepResults: "Results", stepBrief: "Doctor brief",
+    plan1: "Check for warning signs first", plan2: "Explain your report in plain words", plan3: "Ask only the questions that matter", plan4: "Prepare a brief for your doctor",
+    navGuide: "How it works", signIn: "Sign in", signUp: "Create account", signOut: "Sign out", guest: "Continue as guest",
+    name: "Your name", email: "Email", password: "Password (8+ characters)",
+    authWhy: "Sign in to keep your check-ups private and open them on any device. You can also continue as a guest.",
+    haveAccount: "Already have an account? Sign in", noAccount: "New here? Create an account",
+    historyEmpty: "No check-ups yet.", stored: "Guest check-ups stay on this device. Sign in to keep them in your account.",
+    signedInAs: "Signed in as",
+  },
+  hi: {
+    hello: "नमस्ते, मैं आशा हूं 👋",
+    helloSub: "मैं आपको डॉक्टर से मिलने के लिए तैयार करती हूं। बताइए आप कैसा महसूस कर रहे हैं या अपनी ब्लड रिपोर्ट दिखाइए। लगभग 5 मिनट में आपको साफ़ सारांश और डॉक्टर के लिए एक पेज का ब्रीफ़ मिलेगा।",
+    ashaRole: "डॉक्टर विज़िट की तैयारी में आपकी साथी", online: "ऑनलाइन", thinking: "आशा सोच रही है",
+    startHint: "शुरू करने के लिए एक चुनें, या नीचे लिखें",
+    stepAbout: "आपके बारे में", stepReport: "रिपोर्ट", stepQuestions: "सवाल", stepResults: "नतीजे", stepBrief: "डॉक्टर ब्रीफ़",
+    plan1: "पहले ख़तरे के संकेत जांचना", plan2: "आपकी रिपोर्ट आसान शब्दों में समझाना", plan3: "सिर्फ़ ज़रूरी सवाल पूछना", plan4: "डॉक्टर के लिए ब्रीफ़ तैयार करना",
+    navGuide: "यह कैसे काम करता है", signIn: "साइन इन", signUp: "खाता बनाएं", signOut: "साइन आउट", guest: "गेस्ट के रूप में जारी रखें",
+    name: "आपका नाम", email: "ईमेल", password: "पासवर्ड (8+ अक्षर)",
+    authWhy: "अपनी जांचें निजी रखने और किसी भी डिवाइस पर खोलने के लिए साइन इन करें। आप गेस्ट के रूप में भी जारी रख सकते हैं।",
+    haveAccount: "पहले से खाता है? साइन इन करें", noAccount: "नए हैं? खाता बनाएं",
+    historyEmpty: "अभी कोई जांच नहीं।", stored: "गेस्ट जांचें इसी डिवाइस पर रहती हैं। उन्हें खाते में रखने के लिए साइन इन करें।",
+    signedInAs: "साइन इन:",
+  },
+  mr: {
+    hello: "नमस्कार, मी आशा 👋",
+    helloSub: "मी तुम्हाला डॉक्टरांच्या भेटीसाठी तयार करते. तुम्हाला कसं वाटतंय ते सांगा किंवा रक्त तपासणीचा रिपोर्ट द्या. सुमारे 5 मिनिटांत तुम्हाला स्पष्ट सारांश आणि डॉक्टरांसाठी एका पानाचा ब्रीफ मिळेल.",
+    ashaRole: "डॉक्टर भेटीच्या तयारीतील तुमची सोबती", online: "ऑनलाइन", thinking: "आशा विचार करत आहे",
+    startHint: "सुरू करण्यासाठी एक निवडा, किंवा खाली लिहा",
+    stepAbout: "तुमच्याबद्दल", stepReport: "रिपोर्ट", stepQuestions: "प्रश्न", stepResults: "निकाल", stepBrief: "डॉक्टर ब्रीफ",
+    plan1: "आधी धोक्याची लक्षणे तपासणे", plan2: "तुमचा रिपोर्ट सोप्या शब्दांत समजावणे", plan3: "फक्त महत्त्वाचे प्रश्न विचारणे", plan4: "डॉक्टरांसाठी ब्रीफ तयार करणे",
+    navGuide: "हे कसे काम करते", signIn: "साइन इन", signUp: "खाते तयार करा", signOut: "साइन आउट", guest: "गेस्ट म्हणून सुरू ठेवा",
+    name: "तुमचे नाव", email: "ईमेल", password: "पासवर्ड (8+ अक्षरे)",
+    authWhy: "तुमच्या तपासण्या खाजगी ठेवण्यासाठी आणि कोणत्याही डिव्हाइसवर उघडण्यासाठी साइन इन करा. तुम्ही गेस्ट म्हणूनही पुढे जाऊ शकता.",
+    haveAccount: "आधीच खाते आहे? साइन इन करा", noAccount: "नवीन आहात? खाते तयार करा",
+    historyEmpty: "अजून कोणतीही तपासणी नाही.", stored: "गेस्ट तपासण्या याच डिव्हाइसवर राहतात. खात्यात ठेवण्यासाठी साइन इन करा.",
+    signedInAs: "साइन इन:",
+  },
+};
+for (const l of Object.keys(EXTRA)) Object.assign(STRINGS[l], EXTRA[l]);
 
 const Ctx = createContext({ lang: "en", setLang: () => {}, t: (k) => k });
 

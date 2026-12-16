@@ -4,7 +4,7 @@ import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { QRCodeSVG } from "qrcode.react";
-import { Activity, ArrowUp, Check, FileText, Loader2, Paperclip, Plus, Share2, Sparkles, Trash2 } from "lucide-react";
+import { ArrowUp, Check, FileText, Loader2, Paperclip, Plus, Share2, ShieldCheck, Sparkles, Trash2 } from "lucide-react";
 import { api } from "@/lib/api";
 import { useLang } from "@/lib/strings";
 import Safety from "@/components/cliniq/Safety";
@@ -13,25 +13,36 @@ import RiskTable from "@/components/cliniq/RiskTable";
 import Grounded from "@/components/cliniq/Grounded";
 import StatePanel from "@/components/cliniq/StatePanel";
 import Voice from "@/components/cliniq/Voice";
+import Asha from "@/components/cliniq/Asha";
 
 const MAX_QUESTIONS = 6;
 const MIN_GAIN = 0.02;
-const input = "h-10 w-full rounded-xl border border-border bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring/40";
+const input = "field";
 
-function Bubble({ role, children, wide }) {
+function Bubble({ role, children, wide, avatar = true, mood }) {
   if (role === "user") {
     return (
       <div className="flex justify-end animate-fadeUp">
-        <div className="max-w-[80%] whitespace-pre-line rounded-[20px] rounded-br-md bg-foreground px-4 py-2.5 text-[15px] text-background">{children}</div>
+        <div className="max-w-[82%] whitespace-pre-line rounded-[22px] rounded-br-md bg-primary px-4 py-2.5 text-[15px] text-primary-foreground shadow-[0_6px_16px_-8px_rgba(15,122,85,0.6)]">{children}</div>
       </div>
     );
   }
   return (
-    <div className="flex gap-3 animate-fadeUp">
-      <div className="mt-0.5 grid size-8 shrink-0 place-items-center rounded-[10px] border border-border bg-muted">
-        <Activity className="size-4 text-emerald-500" />
+    <div className="flex gap-2.5 animate-fadeUp">
+      <div className="w-9 shrink-0">{avatar && <Asha size={36} mood={mood} />}</div>
+      <div className={`min-w-0 space-y-3 rounded-[22px] rounded-tl-md border border-border bg-card px-4 py-3 text-[15px] leading-relaxed shadow-[0_1px_2px_rgba(13,31,25,0.04)] ${wide ? "flex-1" : "max-w-[85%]"}`}>{children}</div>
+    </div>
+  );
+}
+
+function Typing({ label }) {
+  return (
+    <div className="flex items-center gap-2.5 animate-fadeUp">
+      <Asha size={36} mood="thinking" />
+      <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-4 py-2.5 text-sm text-muted-foreground">
+        <span className="flex gap-1"><span className="typing-dot" /><span className="typing-dot [animation-delay:.15s]" /><span className="typing-dot [animation-delay:.3s]" /></span>
+        {label}
       </div>
-      <div className={`min-w-0 space-y-3 text-[15px] leading-relaxed ${wide ? "flex-1" : "max-w-[85%]"}`}>{children}</div>
     </div>
   );
 }
@@ -272,21 +283,29 @@ function ChatInner() {
     switch (m.type) {
       case "welcome":
         return (
-          <div key={i} className="space-y-6 py-6 text-center animate-fadeUp">
-            <div className="mx-auto grid size-14 place-items-center rounded-[18px] border border-border bg-muted shadow-[0_0_40px_rgba(16,185,129,0.15)]">
-              <Activity className="size-7 text-emerald-500" />
-            </div>
-            <div className="space-y-2">
-              <h1 className="text-3xl font-bold tracking-tight">{t("hello")}</h1>
-              <p className="mx-auto max-w-xl text-[15px] text-muted-foreground">{t("helloSub")}</p>
-            </div>
-            {msgs.length === 1 && (
-              <div className="mx-auto grid max-w-2xl gap-3 text-left sm:grid-cols-2">
-                {["s1", "s2", "s3", "s4"].map((k) => (
-                  <button key={k} onClick={() => (k === "s4" ? fileRef.current?.click() : send(t(k)))} className="panel p-4 text-[14px] font-semibold transition hover:bg-muted">
+          <div key={i} className="space-y-4">
+            <Bubble role="assistant" mood="happy" wide>
+              <p className="text-lg font-bold tracking-tight">{t("hello")}</p>
+              <p className="text-muted-foreground">{t("helloSub")}</p>
+              <div className="grid gap-2 sm:grid-cols-2">
+                {["plan1", "plan2", "plan3", "plan4"].map((k, n) => (
+                  <div key={k} className="flex items-center gap-2.5 rounded-2xl bg-muted px-3 py-2 text-[13px] font-semibold">
+                    <span className="grid size-6 shrink-0 place-items-center rounded-full bg-primary text-[11px] font-bold text-primary-foreground">{n + 1}</span>
                     {t(k)}
-                  </button>
+                  </div>
                 ))}
+              </div>
+            </Bubble>
+            {msgs.length === 1 && (
+              <div className="space-y-2 pl-[46px]">
+                <p className="label-caps">{t("startHint")}</p>
+                <div className="flex flex-wrap gap-2">
+                  {["s1", "s2", "s3", "s4"].map((k) => (
+                    <button key={k} onClick={() => (k === "s4" ? fileRef.current?.click() : send(t(k)))} className="rounded-full border border-primary/30 bg-card px-4 py-2 text-left text-[13px] font-semibold text-accent-foreground transition hover:bg-accent">
+                      {k === "s4" && <Paperclip className="mr-1.5 inline size-3.5" />}{t(k)}
+                    </button>
+                  ))}
+                </div>
               </div>
             )}
           </div>
@@ -294,7 +313,7 @@ function ChatInner() {
       case "text":
         return <Bubble key={i} role={m.role}>{m.text}</Bubble>;
       case "note":
-        return <Bubble key={i} role="assistant"><p className="rounded-xl bg-amber-500/10 p-3 text-sm text-amber-200">{m.text}</p></Bubble>;
+        return <Bubble key={i} role="assistant" mood="thinking"><p className="text-sm text-amber-800 dark:text-amber-200">{m.text}</p></Bubble>;
       case "understood": {
         const d = m.data;
         const chips = [
@@ -323,13 +342,13 @@ function ChatInner() {
                 {m.done.weight_kg && <span className="chip">{m.done.weight_kg} kg</span>}
               </div>
             ) : (
-              <div className="panel space-y-4 p-4">
-                <div className="grid gap-3 sm:grid-cols-4">
+              <div className="space-y-4">
+                <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                   <label className="space-y-1 text-xs font-medium">{t("age")}<input className={input} type="number" min={18} max={100} value={profile.age} onChange={(e) => setProfile({ ...profile, age: e.target.value })} /></label>
                   <div className="space-y-1 text-xs font-medium">{t("sex")}
                     <div className="flex gap-1">
                       {[[true, t("male")], [false, t("female")]].map(([v, l]) => (
-                        <button key={l} onClick={() => setProfile({ ...profile, male: v })} className={`h-10 flex-1 rounded-xl border text-sm ${profile.male === v ? "border-foreground bg-foreground text-background" : "border-border"}`}>{l}</button>
+                        <button key={l} onClick={() => setProfile({ ...profile, male: v })} className={`h-11 flex-1 rounded-2xl border text-sm font-semibold transition ${profile.male === v ? "border-primary bg-primary text-primary-foreground" : "border-input bg-background hover:bg-muted"}`}>{l}</button>
                       ))}
                     </div>
                   </div>
@@ -343,7 +362,7 @@ function ChatInner() {
                       const on = profile.acute.includes(a.key);
                       return (
                         <button key={a.key} onClick={() => setProfile({ ...profile, acute: on ? profile.acute.filter((x) => x !== a.key) : [...profile.acute, a.key] })}
-                          className={`rounded-full border px-3 py-1 text-[12px] ${on ? "border-red-500 bg-red-500/15 text-red-300" : "border-border text-muted-foreground hover:text-foreground"}`}>
+                          className={`rounded-full border px-3 py-1.5 text-[12px] font-semibold transition ${on ? "border-red-500 bg-red-500/10 text-red-600 dark:text-red-300" : "border-border bg-background text-muted-foreground hover:text-foreground"}`}>
                           {a[lang] || a.en}
                         </button>
                       );
@@ -408,7 +427,7 @@ function ChatInner() {
         return (
           <Bubble key={i} role="assistant">
             <p className="label-caps">{t("questionIntro")}</p>
-            <p className="text-[17px] font-semibold">{m.q.text}</p>
+            <p className="text-[17px] font-bold leading-snug">{m.q.text}</p>
             {m.answer === undefined ? (
               <>
                 <div className="flex flex-wrap gap-2">
@@ -421,14 +440,14 @@ function ChatInner() {
             ) : (
               <div className="flex items-center gap-2">
                 <span className="chip">{m.answer}</span>
-                {m.delta !== undefined && <span className="text-[11px] text-emerald-500">−{Math.max(0, m.delta).toFixed(2)} {t("bits")}</span>}
+                {m.delta !== undefined && m.delta >= 0.005 && <span className="text-[11px] text-primary">−{Math.max(0, m.delta).toFixed(2)} {t("bits")}</span>}
               </div>
             )}
           </Bubble>
         );
       case "results":
         return (
-          <Bubble key={i} role="assistant" wide>
+          <Bubble key={i} role="assistant" wide mood={view.safety.level !== "none" ? "concerned" : "happy"}>
             <p className="text-lg font-bold">{t("resultsIntro")}</p>
             <Findings findings={view.findings} guidelines={meta?.guidelines} />
             <RiskTable assessment={view.assessment} />
@@ -437,8 +456,8 @@ function ChatInner() {
       case "summary":
         return (
           <Bubble key={i} role="assistant" wide>
-            <div className="panel space-y-3 p-4">
-              <p className="flex items-center gap-2 font-bold"><Sparkles className="size-4 text-emerald-500" /> {t("explainTitle")}</p>
+            <div className="space-y-3">
+              <p className="flex items-center gap-2 font-bold"><Sparkles className="size-4 text-primary" /> {t("explainTitle")}</p>
               <Grounded result={view.summary} />
             </div>
           </Bubble>
@@ -461,9 +480,9 @@ function ChatInner() {
         );
       case "brief":
         return (
-          <Bubble key={i} role="assistant" wide>
-            <div className="panel space-y-3 p-4">
-              <p className="flex items-center gap-2 font-bold"><FileText className="size-4 text-emerald-500" /> {t("briefTitle")}</p>
+          <Bubble key={i} role="assistant" wide mood="celebrate">
+            <div className="space-y-3">
+              <p className="flex items-center gap-2 font-bold"><FileText className="size-4 text-primary" /> {t("briefTitle")}</p>
               <Grounded result={view.brief} sections />
             </div>
           </Bubble>
@@ -472,11 +491,11 @@ function ChatInner() {
         return (
           <Bubble key={i} role="assistant" wide>
             {share && (
-              <div className="panel flex flex-wrap items-center gap-4 p-4">
-                <div className="rounded-xl bg-white p-2"><QRCodeSVG value={share} size={116} /></div>
+              <div className="flex flex-wrap items-center gap-4">
+                <div className="rounded-2xl border border-border bg-white p-2"><QRCodeSVG value={share} size={116} /></div>
                 <div className="min-w-0 flex-1 space-y-2 text-sm">
                   <p>{t("shareText")}</p>
-                  <Link href={share.replace(window.location.origin, "")} className="block truncate font-mono text-xs text-emerald-500">{share}</Link>
+                  <Link href={share.replace(window.location.origin, "")} className="block truncate font-mono text-xs text-primary">{share}</Link>
                 </div>
               </div>
             )}
@@ -497,48 +516,73 @@ function ChatInner() {
     ["Grounding check", grounding !== undefined && grounding !== null ? `${Math.round(grounding * 100)}% kept` : "—"],
   ];
 
+  const reportDone = msgs.some((m) => (m.type === "report" && m.done) || (m.type === "confirm" && m.done));
+  const steps = [
+    ["stepAbout", view.values.age !== undefined && view.values.male !== undefined],
+    ["stepReport", reportDone],
+    ["stepQuestions", has("results")],
+    ["stepResults", msgs.some((m) => m.type === "summary" || m.type === "next")],
+    ["stepBrief", msgs.some((m) => m.type === "brief" || m.type === "share")],
+  ];
+  const current = steps.findIndex(([, done]) => !done);
+  const mood = view.safety.level !== "none" ? "concerned" : busy ? "thinking" : "happy";
+
   return (
     <div className="grid min-w-0 grid-cols-1 gap-6 xl:grid-cols-[1fr_300px]">
       <div className="flex min-h-[calc(100vh-8rem)] min-w-0 flex-col">
-        <div className="mb-3 flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2 text-sm">
-            <span className="size-2 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.8)]" />
-            <span className="font-semibold">ClinIQ</span>
-            <span className="text-muted-foreground">· {view.mode === "doctor" ? "doctor mode" : "visit prep"}</span>
+        <div className="panel sticky top-[60px] z-20 mb-4 space-y-2.5 p-2.5 sm:p-3 lg:top-3">
+          <div className="flex items-center gap-3">
+            <div className="relative">
+              <Asha size={40} mood={mood} />
+              <span className="absolute bottom-0 right-0 size-3 rounded-full border-2 border-card bg-green-500" />
+            </div>
+            <div className="min-w-0 flex-1">
+              <p className="font-bold leading-tight">Asha</p>
+              <p className="truncate text-[12px] text-muted-foreground">{busy ? `${t("thinking")}…` : `${t("online")} · ${view.mode === "doctor" ? t("navDoctor") : t("ashaRole")}`}</p>
+            </div>
+            <button onClick={() => (window.location.href = "/chat/")} className="btn-ghost h-9 px-3.5 text-xs"><Plus className="size-3.5" /> <span className="hidden sm:inline">{t("newCheck")}</span></button>
+            <button onClick={remove} title={t("deleteData")} className="grid size-9 place-items-center rounded-full border border-border text-red-500 hover:bg-red-500/10"><Trash2 className="size-3.5" /></button>
           </div>
-          <div className="flex gap-1">
-            <button onClick={() => (window.location.href = "/chat/")} className="btn-ghost h-8 px-3 text-xs"><Plus className="size-3.5" /> {t("newCheck")}</button>
-            <button onClick={remove} title={t("deleteData")} className="btn-ghost h-8 px-2.5 text-xs text-red-400"><Trash2 className="size-3.5" /></button>
+          <div className="flex items-center gap-1.5">
+            {steps.map(([key, done], n) => (
+              <div key={key} className="min-w-0 flex-1 space-y-1">
+                <div className={`h-1.5 rounded-full transition-all duration-500 ${done ? "bg-primary" : n === current ? "bg-primary/40" : "bg-muted"}`} />
+                <p className={`hidden truncate text-[11px] font-semibold sm:block ${done || n === current ? "text-foreground" : "text-muted-foreground"}`}>{t(key)}</p>
+              </div>
+            ))}
           </div>
+          <p className="text-[11px] font-semibold text-muted-foreground sm:hidden">{current === -1 ? `✓ ${t("stepBrief")}` : `${current + 1}/5 · ${t(steps[current][0])}`}</p>
         </div>
-        {view.safety.level !== "none" && <div className="sticky top-14 z-20 mb-3 lg:top-2"><Safety safety={view.safety} /></div>}
-        <div className="flex-1 space-y-5 pb-4">
-          {msgs.map(render)}
-          {busy && busy !== "profile" && (
-            <Bubble role="assistant">
-              <span className="inline-flex items-center gap-2 text-sm text-muted-foreground">
-                <Loader2 className="size-4 animate-spin" /> {busy === "upload" ? t("reading") : busy === "summary" ? t("explaining") : "…"}
-              </span>
-            </Bubble>
-          )}
-          {error && <p className="rounded-xl bg-red-500/10 p-3 text-sm text-red-400">{error}</p>}
+        {view.safety.level !== "none" && <div className="sticky top-[10.5rem] z-20 mb-3 lg:top-[8.5rem]"><Safety safety={view.safety} /></div>}
+        <div className="flex-1 space-y-4 pb-4">
+          {msgs.map((m, i) => {
+            const prev = msgs[i - 1];
+            const node = render(m, i);
+            // Show Asha's face once per run of assistant messages.
+            if (node && m.role === "assistant" && prev?.role === "assistant" && m.type !== "welcome" && prev.type !== "welcome") {
+              return <div key={i} className="[&>div>div:first-child>span]:invisible">{node}</div>;
+            }
+            return node;
+          })}
+          {busy && busy !== "profile" && <Typing label={busy === "upload" ? t("reading") : busy === "summary" ? t("explaining") : `${t("thinking")}…`} />}
+          {error && <p className="rounded-2xl bg-red-500/10 p-3 text-sm text-red-600 dark:text-red-400">{error}</p>}
           <div ref={endRef} className="scroll-mb-44 lg:scroll-mb-28" />
         </div>
-        <div className="sticky bottom-16 z-20 lg:bottom-4">
-          <div className="flex items-end gap-2 rounded-[22px] border border-border bg-card/95 p-2 shadow-2xl backdrop-blur">
-            <button onClick={() => fileRef.current?.click()} title={t("attach")} className="grid size-10 shrink-0 place-items-center rounded-xl text-muted-foreground hover:bg-muted hover:text-foreground"><Paperclip className="size-5" /></button>
+        <div className="sticky bottom-20 z-20 lg:bottom-4">
+          <div className="flex items-end gap-1.5 rounded-[28px] border border-border bg-card/95 p-1.5 shadow-[0_12px_32px_-12px_rgba(13,31,25,0.25)] backdrop-blur">
+            <button onClick={() => fileRef.current?.click()} title={t("attach")} className="grid size-10 shrink-0 place-items-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground"><Paperclip className="size-5" /></button>
             <textarea
               rows={1}
               value={text}
               onChange={(e) => setText(e.target.value)}
               onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); } }}
               placeholder={t("placeholder")}
-              className="max-h-36 min-h-10 flex-1 resize-none bg-transparent px-1 py-2 text-[15px] outline-none"
+              className="max-h-36 min-h-10 flex-1 resize-none bg-transparent px-1 py-2 text-[15px] outline-none placeholder:text-muted-foreground"
             />
             <Voice onText={(s) => setText((x) => (x ? x + " " : "") + s)} />
-            <button onClick={() => send()} disabled={!text.trim() || !!busy} className="grid size-10 shrink-0 place-items-center rounded-xl bg-foreground text-background disabled:opacity-30"><ArrowUp className="size-5" /></button>
+            <button onClick={() => send()} disabled={!text.trim() || !!busy} title="Send" className="grid size-10 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground transition disabled:opacity-30"><ArrowUp className="size-5" /></button>
           </div>
-          <p className="mt-1.5 text-center text-[11px] text-muted-foreground">{t("disclaimer")}</p>
+          <p className="mt-1.5 flex items-center justify-center gap-1 text-center text-[11px] text-muted-foreground"><ShieldCheck className="size-3" /> {t("disclaimer")}</p>
         </div>
         <input ref={fileRef} type="file" accept=".pdf,.txt,image/jpeg,image/png,image/webp" className="hidden" onChange={(e) => { if (e.target.files[0]) upload(e.target.files[0]); e.target.value = ""; }} />
       </div>
@@ -548,7 +592,7 @@ function ChatInner() {
           <p className="label-caps">{t("pipeline")}</p>
           {engine.map(([name, value, alert]) => (
             <div key={name} className="flex items-center justify-between gap-2 text-[13px]">
-              <span className="flex items-center gap-2"><span className={`size-1.5 rounded-full ${alert ? "bg-red-500" : "bg-emerald-500"}`} />{name}</span>
+              <span className="flex items-center gap-2"><span className={`size-1.5 rounded-full ${alert ? "bg-red-500" : "bg-primary"}`} />{name}</span>
               <span className="truncate text-right font-mono text-[11px] text-muted-foreground">{value}</span>
             </div>
           ))}

@@ -5,7 +5,7 @@ import { useLang } from "@/lib/strings";
 
 const STATUS = {
   flagged: "bg-orange-500/15 text-orange-700 dark:text-orange-300",
-  not_flagged: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300",
+  not_flagged: "bg-accent text-accent-foreground",
   uncertain: "bg-muted text-muted-foreground",
 };
 
@@ -20,16 +20,16 @@ export default function RiskTable({ assessment, compact = false }) {
         {!compact && <p className="text-xs text-muted-foreground">{t("estimatesNote")}</p>}
       </div>
       {assessment.out_of_training_range?.length > 0 && (
-        <p className="rounded-lg bg-amber-500/10 p-2 text-xs text-amber-800 dark:text-amber-200">
+        <p className="rounded-2xl bg-amber-500/10 p-3 text-xs text-amber-800 dark:text-amber-200">
           Some values are outside the range seen in training ({assessment.out_of_training_range.map((o) => o.label).join(", ")}), so every estimate is shown as uncertain.
         </p>
       )}
       <div className="grid gap-3 sm:grid-cols-2">
         {assessment.conditions.map((c) => (
-          <div key={c.condition} className="panel p-4">
+          <div key={c.condition} className="rounded-[20px] border border-border bg-background/60 p-4">
             <div className="flex items-center justify-between gap-2">
               <span className="font-medium">{t(`c_${c.condition}`)}</span>
-              <span className={`rounded-md px-2 py-0.5 text-xs font-medium ${STATUS[c.status]}`}>{label[c.status]}</span>
+              <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${STATUS[c.status]}`}>{label[c.status]}</span>
             </div>
             <div className="mt-3 flex items-baseline gap-2">
               <span className="text-2xl font-semibold tabular-nums">{pct(c.probability)}</span>
@@ -49,7 +49,7 @@ export default function RiskTable({ assessment, compact = false }) {
                     <span>
                       {d.label} <span className="text-muted-foreground">({typeof d.value === "number" && d.value <= 1 && d.value >= 0 && !["eosinophils_pct"].includes(d.feature) && Number.isInteger(d.value) ? (d.value ? "yes" : "no") : d.value})</span>
                     </span>
-                    <span className={`font-mono ${d.effect > 0 ? "text-orange-600 dark:text-orange-400" : "text-emerald-600 dark:text-emerald-400"}`}>
+                    <span className={`font-mono ${d.effect > 0 ? "text-orange-600 dark:text-orange-400" : "text-primary"}`}>
                       {d.effect > 0 ? "+" : "−"}{Math.abs(d.effect * 100).toFixed(1)} pts
                     </span>
                   </div>

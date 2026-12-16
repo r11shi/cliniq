@@ -5,6 +5,7 @@ English, Hindi or Marathi and answer adaptive questions. The engine returns
 red flags, guideline findings and calibrated estimates; language models only
 read input and write grounded text. Doctors open a shared brief.
 """
+import contextvars
 import datetime as dt
 import json
 import os
@@ -21,7 +22,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from . import agent, guidelines, i18n, redflags, reports, risk
+from . import agent, auth, guidelines, i18n, redflags, reports, risk
 from .features import BY_KEY, CONDITION_LABELS, FEATURES
 from .llm import router
 from .store import Store
@@ -48,8 +49,13 @@ def store():
     return _store
 
 
+CURRENT_USER = contextvars.ContextVar("current_user", default=None)
+
+
 @app.middleware("http")
 async def headers(request: Request, call_next):
+    bearer = request.headers.get("authorization", "")
+    CURRENT_USER.set(auth.read_token(bearer[7:]) if bearer.lower().startswith("bearer ") else None)
     response = await call_next(request)
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["Referrer-Policy"] = "no-referrer"
@@ -73,9 +79,13 @@ def now():
     return dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
 
 
-def load(sid):
+def load(sid, via_share=False):
     state = store().get(sid)
     if not state:
+        raise HTTPException(404, "Session not found or expired.")
+    owner = store().owner(sid)
+    if owner and owner != CURRENT_USER.get() and not via_share:
+        # Linked to an account: only that account may open it (shared briefs use their own token).
         raise HTTPException(404, "Session not found or expired.")
     return state
 
@@ -179,6 +189,8 @@ def create(body: NewSession):
              "values": {}, "evidence": [], "acute": [], "texts": [], "symptoms": [], "asked": [], "notes": [],
              "log": []}
     store().put(state)
+    if CURRENT_USER.get():
+        store().own(state["id"], CURRENT_USER.get())
     return view(state)
 
 
@@ -395,7 +407,7 @@ def shared(token: str):
     sid = store().shared(token)
     if not sid:
         raise HTTPException(404, "This shared brief does not exist or has been removed.")
-    out = view(load(sid))
+    out = view(load(sid, via_share=True))
     out["id"] = None
     out["shared"] = True
     return out
@@ -406,10 +418,86 @@ def shared_note(token: str, body: Note):
     sid = store().shared(token)
     if not sid:
         raise HTTPException(404, "Not found.")
-    state = load(sid)
+    state = load(sid, via_share=True)
     state.setdefault("notes", []).append({"author": body.author, "text": body.text, "at": now()})
     store().put(state)
     return {"notes": state["notes"]}
+
+
+class Register(BaseModel):
+    name: str = Field(min_length=1, max_length=60)
+    email: str = Field(min_length=3, max_length=120, pattern=r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+    password: str = Field(min_length=8, max_length=200)
+
+
+class Login(BaseModel):
+    email: str = Field(max_length=120)
+    password: str = Field(max_length=200)
+
+
+_auth_hits = defaultdict(list)
+
+
+def auth_throttle(request: Request):
+    ip = request.headers.get("x-forwarded-for", request.client.host if request.client else "?").split(",")[0]
+    t = time.time()
+    with _hits_lock:
+        hits = [x for x in _auth_hits[ip] if x > t - 900]
+        if len(hits) >= 20:
+            raise HTTPException(429, "Too many sign-in attempts. Try again in 15 minutes.")
+        _auth_hits[ip] = hits + [t]
+
+
+def me_or_401():
+    user = store().user(CURRENT_USER.get()) if CURRENT_USER.get() else None
+    if not user:
+        raise HTTPException(401, "Please sign in.")
+    return user
+
+
+@app.post("/api/auth/register", status_code=201)
+def register(body: Register, request: Request):
+    auth_throttle(request)
+    uid = secrets.token_urlsafe(12)
+    email = body.email.strip().lower()
+    if not store().add_user(uid, email, body.name.strip(), auth.hash_password(body.password)):
+        raise HTTPException(409, "An account with this email already exists. Sign in instead.")
+    return {"token": auth.make_token(uid), "user": {"id": uid, "email": email, "name": body.name.strip()}}
+
+
+@app.post("/api/auth/login")
+def login(body: Login, request: Request):
+    auth_throttle(request)
+    user = store().user_by_email(body.email.strip().lower())
+    if not user or not auth.check_password(body.password, user["password"]):
+        raise HTTPException(401, "Wrong email or password.")
+    return {"token": auth.make_token(user["id"]), "user": {k: user[k] for k in ("id", "email", "name")}}
+
+
+@app.get("/api/auth/me")
+def whoami():
+    return me_or_401()
+
+
+@app.post("/api/sessions/{sid}/claim")
+def claim(sid: str):
+    """Link a guest check-up to the signed-in account (e.g. after signing in mid-way)."""
+    user = me_or_401()
+    load(sid)
+    store().own(sid, user["id"])
+    return {"claimed": True}
+
+
+@app.get("/api/me/sessions")
+def my_sessions():
+    user = me_or_401()
+    out = []
+    for sid in store().owned(user["id"])[:50]:
+        state = store().get(sid)
+        if state:
+            out.append({"id": sid, "created": state["created"], "title": (state.get("texts") or [""])[0][:80],
+                        "safety": redflags.evaluate(set(state["acute"]), plain_values(state), state["texts"])["level"]})
+    return out
 
 
 @app.get("/api/evidence")

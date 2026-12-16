@@ -24,13 +24,13 @@ export default function Grounded({ result, sections = false }) {
                   <button
                     key={c}
                     onClick={() => setOpen(open === c ? null : c)}
-                    className={`ml-0.5 rounded border px-1 align-middle font-mono text-[10px] ${open === c ? "border-primary bg-primary/10 text-primary" : "text-muted-foreground hover:text-foreground"}`}
+                    className={`ml-0.5 rounded-full border px-1.5 align-middle font-mono text-[10px] font-semibold ${open === c ? "border-primary bg-primary/10 text-primary" : "text-muted-foreground hover:text-foreground"}`}
                   >
                     {c}
                   </button>
                 ))}
                 {s.cites.includes(open) && (
-                  <span className="mt-1 block rounded-md bg-muted px-2 py-1 text-xs text-muted-foreground">
+                  <span className="mt-1 block rounded-xl bg-muted px-3 py-2 text-xs text-muted-foreground">
                     {open}: {facts[open]?.text} <em>· {facts[open]?.source}</em>
                   </span>
                 )}

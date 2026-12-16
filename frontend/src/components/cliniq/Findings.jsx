@@ -7,7 +7,7 @@ const TONE = {
   high: "bg-orange-500/15 text-orange-700 dark:text-orange-300",
   low: "bg-orange-500/15 text-orange-700 dark:text-orange-300",
   borderline: "bg-amber-500/15 text-amber-700 dark:text-amber-300",
-  normal: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300",
+  normal: "bg-accent text-accent-foreground",
 };
 
 export default function Findings({ findings, guidelines }) {

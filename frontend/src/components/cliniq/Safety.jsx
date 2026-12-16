@@ -10,7 +10,7 @@ export default function Safety({ safety }) {
   return (
     <div
       role="alert"
-      className={`rounded-2xl border-2 p-3.5 shadow-xl ${emergency ? "border-red-600 bg-red-50 text-red-950 dark:bg-[#2a0a0a] dark:text-red-50" : "border-amber-500 bg-amber-50 text-amber-950 dark:bg-[#231a06] dark:text-amber-50"}`}
+      className={`rounded-[22px] border-2 p-4 shadow-xl ${emergency ? "border-red-600 bg-red-50 text-red-950 dark:bg-[#2a0a0a] dark:text-red-50" : "border-amber-500 bg-amber-50 text-amber-950 dark:bg-[#231a06] dark:text-amber-50"}`}
     >
       <div className="flex items-start gap-3">
         <AlertTriangle className="mt-0.5 size-5 shrink-0" />
@@ -25,10 +25,10 @@ export default function Safety({ safety }) {
           </ul>
           {emergency && (
             <div className="flex flex-wrap gap-2 pt-1">
-              <a href="tel:112" className="inline-flex items-center gap-2 rounded-lg bg-red-600 px-4 py-2 font-semibold text-white">
+              <a href="tel:112" className="inline-flex items-center gap-2 rounded-full bg-red-600 px-5 py-2.5 font-semibold text-white">
                 <Phone className="size-4" /> 112
               </a>
-              <a href="tel:108" className="inline-flex items-center gap-2 rounded-lg border border-red-600 px-4 py-2 font-semibold">
+              <a href="tel:108" className="inline-flex items-center gap-2 rounded-full border border-red-600 px-5 py-2.5 font-semibold">
                 <Phone className="size-4" /> 108 Ambulance
               </a>
             </div>
