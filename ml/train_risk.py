@@ -44,6 +44,13 @@ SCENARIOS = {
     "questionnaire_only": ["labs", "vitals", "body"],
     "labs_and_demographics": ["vitals", "body", "history", "symptoms"],
 }
+# Questions whose answers are derived from each other are hidden together when
+# predicting one of them, because the app asks the parent question first.
+LINKED = {
+    "chest_pain": ["chest_pain_exertion", "chest_pain_relieved_rest", "severe_chest_pain"],
+    "chest_pain_exertion": ["chest_pain_relieved_rest"],
+    "smoker_ever": ["smoker_now"],
+}
 OUT = ROOT / "cliniq" / "models"
 REPORT = ROOT / "evaluation" / "risk-models"
 
@@ -211,18 +218,22 @@ def main():
     # Answer models for expected-information-gain question ordering.
     train_rows = train_all[FEATURE_KEYS]
     for key in QUESTION_KEYS:
+        hidden = [key] + LINKED.get(key, [])
         rows = train_rows[train_rows[key].notna()]
-        X, y = augment(rows.drop(columns=[key]), rows[key].to_numpy(int), rng)
-        X[key] = np.nan
+        X, y = augment(rows.drop(columns=hidden), rows[key].to_numpy(int), rng)
+        X[hidden] = np.nan
         X = X[FEATURE_KEYS]
         m = HistGradientBoostingClassifier(max_iter=150, learning_rate=0.08, random_state=SEED).fit(X, y)
         artifact["answers"][key] = m
         Xt = test_all[test_all[key].notna()][FEATURE_KEYS].copy()
         yt = Xt[key].to_numpy(int)
-        Xt[key] = np.nan
+        Xt[hidden] = np.nan
         report.setdefault("answer_models", {})[key] = {
             "auroc": float(roc_auc_score(yt, m.predict_proba(Xt)[:, 1])), "n": int(len(yt))}
 
+    numeric = [k for k in FEATURE_KEYS if BY_KEY[k].kind == "number"]
+    artifact["training_range"] = {k: [float(train_rows[k].quantile(0.01)), float(train_rows[k].quantile(0.99))]
+                                  for k in numeric}
     OUT.mkdir(parents=True, exist_ok=True)
     with open(OUT / "risk.pkl", "wb") as handle:
         pickle.dump(artifact, handle, protocol=pickle.HIGHEST_PROTOCOL)

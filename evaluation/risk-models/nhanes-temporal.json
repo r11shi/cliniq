@@ -1147,7 +1147,7 @@
   },
   "answer_models": {
     "smoker_ever": {
-      "auroc": 0.8456662362931322,
+      "auroc": 0.7076764641599782,
       "n": 5856
     },
     "smoker_now": {
@@ -1167,11 +1167,11 @@
       "n": 5738
     },
     "chest_pain": {
-      "auroc": 0.9999701653800352,
+      "auroc": 0.7028579320309614,
       "n": 3880
     },
     "chest_pain_exertion": {
-      "auroc": 0.9920877577338535,
+      "auroc": 0.9347707067133836,
       "n": 3824
     },
     "chest_pain_relieved_rest": {
@@ -1187,5 +1187,5 @@
       "n": 3867
     }
   },
-  "seconds": 65.6
+  "seconds": 69.9
 }
