@@ -11,193 +11,193 @@
   "scored": 30,
   "complete": true,
   "failure": null,
-  "accuracy": 0.16666666666666666,
+  "accuracy": 0.2,
   "wilson_95": [
-    0.07336434240351686,
-    0.33564705185680177
+    0.09504978102401235,
+    0.37306047381027446
   ],
-  "invalid": 25,
-  "total_seconds": 200.011,
+  "invalid": 23,
+  "total_seconds": 193.526,
   "results": [
     {
       "id": "990",
       "prediction": -1,
       "gold": 3,
-      "seconds": 7.873
+      "seconds": 9.661
     },
     {
       "id": "202",
-      "prediction": -1,
+      "prediction": 1,
       "gold": 2,
-      "seconds": 6.36
+      "seconds": 6.34
     },
     {
       "id": "1258",
       "prediction": 0,
       "gold": 0,
-      "seconds": 7.071
+      "seconds": 6.627
     },
     {
       "id": "277",
       "prediction": -1,
       "gold": 3,
-      "seconds": 6.255
+      "seconds": 5.839
     },
     {
       "id": "427",
       "prediction": 1,
       "gold": 1,
-      "seconds": 5.246
+      "seconds": 4.993
     },
     {
       "id": "15",
-      "prediction": -1,
+      "prediction": 1,
       "gold": 1,
-      "seconds": 7.554
+      "seconds": 7.172
     },
     {
       "id": "1202",
       "prediction": -1,
       "gold": 0,
-      "seconds": 6.564
+      "seconds": 6.11
     },
     {
       "id": "1027",
       "prediction": -1,
       "gold": 1,
-      "seconds": 6.03
+      "seconds": 5.44
     },
     {
       "id": "827",
       "prediction": -1,
       "gold": 0,
-      "seconds": 6.821
+      "seconds": 6.194
     },
     {
       "id": "503",
       "prediction": 1,
       "gold": 1,
-      "seconds": 5.182
+      "seconds": 5.389
     },
     {
       "id": "325",
       "prediction": -1,
       "gold": 1,
-      "seconds": 5.925
+      "seconds": 5.887
     },
     {
       "id": "681",
       "prediction": -1,
       "gold": 1,
-      "seconds": 8.556
+      "seconds": 8.199
     },
     {
       "id": "932",
       "prediction": -1,
       "gold": 3,
-      "seconds": 7.222
+      "seconds": 6.492
     },
     {
       "id": "387",
       "prediction": -1,
       "gold": 1,
-      "seconds": 6.582
+      "seconds": 5.595
     },
     {
       "id": "235",
       "prediction": -1,
       "gold": 0,
-      "seconds": 6.818
+      "seconds": 5.97
     },
     {
       "id": "66",
       "prediction": 2,
       "gold": 2,
-      "seconds": 6.329
+      "seconds": 6.032
     },
     {
       "id": "347",
       "prediction": -1,
       "gold": 0,
-      "seconds": 7.267
+      "seconds": 6.715
     },
     {
       "id": "442",
       "prediction": -1,
       "gold": 2,
-      "seconds": 6.708
+      "seconds": 6.03
     },
     {
       "id": "1121",
       "prediction": -1,
       "gold": 0,
-      "seconds": 7.656
+      "seconds": 7.275
     },
     {
       "id": "376",
       "prediction": -1,
       "gold": 3,
-      "seconds": 7.497
+      "seconds": 8.67
     },
     {
       "id": "35",
       "prediction": -1,
       "gold": 0,
-      "seconds": 6.004
+      "seconds": 6.34
     },
     {
       "id": "332",
       "prediction": -1,
       "gold": 3,
-      "seconds": 7.265
+      "seconds": 7.132
     },
     {
       "id": "400",
       "prediction": -1,
       "gold": 1,
-      "seconds": 6.832
+      "seconds": 6.63
     },
     {
       "id": "1145",
       "prediction": -1,
       "gold": 0,
-      "seconds": 5.518
+      "seconds": 5.473
     },
     {
       "id": "975",
       "prediction": -1,
       "gold": 2,
-      "seconds": 6.568
+      "seconds": 5.742
     },
     {
       "id": "950",
       "prediction": -1,
       "gold": 0,
-      "seconds": 5.092
+      "seconds": 4.562
     },
     {
       "id": "825",
       "prediction": -1,
       "gold": 2,
-      "seconds": 8.384
+      "seconds": 8.228
     },
     {
       "id": "1030",
       "prediction": -1,
       "gold": 0,
-      "seconds": 7.518
+      "seconds": 7.438
     },
     {
       "id": "845",
       "prediction": 0,
       "gold": 0,
-      "seconds": 5.402
+      "seconds": 5.265
     },
     {
       "id": "802",
       "prediction": -1,
       "gold": 3,
-      "seconds": 5.912
+      "seconds": 6.079
     }
   ]
 }

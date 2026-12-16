@@ -17,187 +17,187 @@
     0.6684614877282624
   ],
   "invalid": 5,
-  "total_seconds": 199.41,
+  "total_seconds": 192.428,
   "results": [
     {
       "id": "d015dc8c-7306-41b3-9db5-60973de1697c",
       "prediction": 2,
       "gold": 1,
-      "seconds": 10.962
+      "seconds": 9.591
     },
     {
       "id": "0acff0e8-a28e-4c44-ba99-7bf1ea71951f",
       "prediction": 1,
       "gold": 2,
-      "seconds": 7.03
+      "seconds": 6.234
     },
     {
       "id": "ced932ec-06de-41fd-96f4-4efd3746eb21",
       "prediction": 0,
       "gold": 3,
-      "seconds": 6.23
+      "seconds": 6.627
     },
     {
       "id": "47d11c3e-1090-4157-be00-405e9a23961e",
       "prediction": 0,
       "gold": 0,
-      "seconds": 5.401
+      "seconds": 5.838
     },
     {
       "id": "76e1d3a2-90b6-4735-be99-004263456619",
       "prediction": 0,
       "gold": 0,
-      "seconds": 6.578
+      "seconds": 4.994
     },
     {
       "id": "f9bbeea9-85b5-48b9-ad6b-ed9466581c8a",
       "prediction": 1,
       "gold": 0,
-      "seconds": 7.654
+      "seconds": 7.172
     },
     {
       "id": "0138bb1a-4772-4450-9dc8-9b8a626df007",
       "prediction": 0,
       "gold": 0,
-      "seconds": 5.912
+      "seconds": 6.112
     },
     {
       "id": "98200364-a113-4848-9149-fdd6106442a5",
       "prediction": 3,
       "gold": 3,
-      "seconds": 6.712
+      "seconds": 5.437
     },
     {
       "id": "fa8d86dc-9efc-454c-8b47-beccf53b41e3",
       "prediction": 2,
       "gold": 2,
-      "seconds": 5.478
+      "seconds": 6.196
     },
     {
       "id": "44849fd1-7c11-4756-805f-48d34ee2cd05",
       "prediction": -1,
       "gold": 1,
-      "seconds": 5.749
+      "seconds": 5.387
     },
     {
       "id": "b7021f6a-0299-49df-a478-009fe45c5d92",
       "prediction": 0,
       "gold": 0,
-      "seconds": 7.696
+      "seconds": 5.894
     },
     {
       "id": "063acadd-aa14-4684-87cb-ee4ee644da8c",
       "prediction": 2,
       "gold": 2,
-      "seconds": 7.592
+      "seconds": 8.192
     },
     {
       "id": "4df0486d-1aba-4df0-9a1f-fd86bb8acc9a",
       "prediction": 1,
       "gold": 1,
-      "seconds": 7.339
+      "seconds": 6.493
     },
     {
       "id": "149f4170-803d-4034-acb3-776c0abd48b5",
       "prediction": -1,
       "gold": 1,
-      "seconds": 5.912
+      "seconds": 5.594
     },
     {
       "id": "2b110e57-8338-4189-86e2-cbea7d761c30",
       "prediction": -1,
       "gold": 2,
-      "seconds": 7.273
+      "seconds": 5.972
     },
     {
       "id": "a3cbc052-9644-4a98-85de-c4f18d88b9c7",
       "prediction": 2,
       "gold": 2,
-      "seconds": 6.63
+      "seconds": 6.03
     },
     {
       "id": "23584eb9-34a0-4962-bb04-1abc7ac34f3f",
       "prediction": 1,
       "gold": 1,
-      "seconds": 7.128
+      "seconds": 6.712
     },
     {
       "id": "e039fc9c-d96d-44e0-9933-b4c4d87bed58",
       "prediction": 0,
       "gold": 2,
-      "seconds": 7.324
+      "seconds": 6.029
     },
     {
       "id": "3737f19a-3e69-4ae5-a378-5e91b942cec4",
       "prediction": 3,
       "gold": 3,
-      "seconds": 7.997
+      "seconds": 7.278
     },
     {
       "id": "3728d7be-8279-4b79-a826-e568441ff21a",
       "prediction": 0,
       "gold": 1,
-      "seconds": 5.845
+      "seconds": 8.669
     },
     {
       "id": "d8a284c5-175a-4439-8ef2-5ff24b41f3cc",
       "prediction": -1,
       "gold": 1,
-      "seconds": 6.936
+      "seconds": 6.348
     },
     {
       "id": "769b87a2-ecb8-4508-82d5-4fde94fa7f60",
       "prediction": 2,
       "gold": 1,
-      "seconds": 7.307
+      "seconds": 7.133
     },
     {
       "id": "4798d605-979f-48e0-82ee-fea88cb40907",
       "prediction": 1,
       "gold": 0,
-      "seconds": 5.641
+      "seconds": 6.626
     },
     {
       "id": "783aaf31-fd64-4f4e-aa67-93c00cb407ad",
       "prediction": 2,
       "gold": 2,
-      "seconds": 5.658
+      "seconds": 5.47
     },
     {
       "id": "36eda6ec-6654-41ba-937b-60a3052e6c49",
       "prediction": -1,
       "gold": 3,
-      "seconds": 5.806
+      "seconds": 5.743
     },
     {
       "id": "c4c72573-bba7-4544-8e80-7bf4fe8d0f2d",
       "prediction": 2,
       "gold": 2,
-      "seconds": 7.436
+      "seconds": 4.56
     },
     {
       "id": "ab70624e-01f3-42b9-b918-1fa3d2c7f3ce",
       "prediction": 0,
       "gold": 0,
-      "seconds": 2.03
+      "seconds": 5.976
     },
     {
       "id": "6e03d2e1-96ba-4b90-960f-26ed50a2c3ad",
       "prediction": 2,
       "gold": 0,
-      "seconds": 7.163
+      "seconds": 7.33
     },
     {
       "id": "f8844c8c-594b-417e-81a5-e46ebe4b65d8",
       "prediction": 0,
       "gold": 0,
-      "seconds": 5.711
+      "seconds": 5.554
     },
     {
       "id": "b93a261f-e949-43f7-baab-ff96eaf4d530",
       "prediction": 1,
       "gold": 2,
-      "seconds": 7.279
+      "seconds": 7.232
     }
   ]
 }

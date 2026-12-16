@@ -8,6 +8,8 @@ import re
 import sys
 import time
 
+from pathlib import Path
+
 from datasets import load_dataset
 from med import MODEL, answer_exam_batch
 
@@ -39,7 +41,7 @@ def score_choice(answer, parse_leading_choice):
         # Accept an explicit choice at the start. Ignore letters mentioned later in explanations.
         pattern=(r"^(?:(?i:the (?:correct|best|most likely) (?:answer|option|diagnosis) is)\s+|"
                  r"(?i:(?:final |correct )?(?:answer|option))[ :]+)?"
-                 r"[\s*_(]*(?P<option>[ABCD])(?=\s*$|[.*_):,-])")
+                 r"[\s*_(]*(?P<option>[ABCD])(?=$|[.*_):,-]|[ \t]*\r?\n)")
         match=re.match(pattern,answer.strip())
         return "ABCD".index(match.group("option").upper()) if match else -1
     return "ABCD".index(answer) if re.fullmatch("[ABCD]",answer) else -1
@@ -51,6 +53,8 @@ def main():
     parser.add_argument("--space",action="store_true",help="Use the Space configured in MED_SPACE and MED_KEY")
     parser.add_argument("--batch-size",type=int,default=4,choices=range(1,9))
     parser.add_argument("--validate-data",action="store_true")
+    parser.add_argument("--output-trace",type=Path,
+                        help="Optional local JSONL file with model responses for auditing scoring")
     decoding=parser.add_mutually_exclusive_group()
     decoding.add_argument("--parse-leading-choice",action="store_true",
                           help="Use free decoding and score an explicitly stated leading choice")
@@ -77,6 +81,8 @@ def main():
         def infer(items):
             return answer_exam_batch(items,choice_letters=args.constrained_choice,
                                      parse_leading_choice=args.parse_leading_choice)
+    if args.output_trace:
+        args.output_trace.write_text("")
     results=[]
     start=time.monotonic()
     revision=None
@@ -98,7 +104,11 @@ def main():
         for (id,_,_,gold), item in zip(batch,response["items"]):
             answer=item["answer"]
             pred=score_choice(answer,args.parse_leading_choice)
-            results.append(dict(id=id,prediction=pred,gold=gold,seconds=item["seconds"]))
+            row=dict(id=id,prediction=pred,gold=gold,seconds=item["seconds"])
+            results.append(row)
+            if args.output_trace:
+                with args.output_trace.open("a") as trace:
+                    trace.write(json.dumps(row | {"answer":answer})+"\n")
         if args.progress and (len(results)%20==0 or len(results)==n):
             print(f"{args.dataset}: {len(results)}/{n} scored",file=sys.stderr,flush=True)
     scored=len(results)
