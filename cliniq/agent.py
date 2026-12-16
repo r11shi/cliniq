@@ -51,12 +51,28 @@ Facts:
 {facts}"""
 
 
+def _is_json(text):
+    try:
+        parse_json(text)
+        return True
+    except ValueError:
+        return False
+
+
+def _has_sentences(text):
+    try:
+        s = parse_json(text).get("sentences")
+        return isinstance(s, list) and len(s) > 0
+    except ValueError:
+        return False
+
+
 def understand(text, language):
     numeric = [k for k, f in BY_KEY.items() if f.kind == "number"]
     prompt = UNDERSTAND.format(numeric=", ".join(numeric), binary=", ".join(QUESTION_KEYS),
                                acute=", ".join(ACUTE)) + text
     reply = router.chat("extract", [{"role": "user", "content": prompt}], max_tokens=700,
-                        temperature=0, json_mode=True)
+                        temperature=0, json_mode=True, accept=_is_json)
     data = parse_json(reply["text"])
     values = {}
     for key, value in (data.get("values") or {}).items():
@@ -114,11 +130,8 @@ def build_facts(state, assessment, findings, safety):
 def _grounded(task, template, facts, language=None, max_tokens=1200):
     prompt = template.format(facts=facts_block(facts), language=LANGUAGES.get(language, "English"))
     reply = router.chat(task, [{"role": "user", "content": prompt}], max_tokens=max_tokens, temperature=0.2,
-                        json_mode=True)
-    try:
-        sentences = parse_json(reply["text"]).get("sentences", [])
-    except ValueError:
-        sentences = []
+                        json_mode=True, accept=_has_sentences)
+    sentences = parse_json(reply["text"]).get("sentences", [])
     result = verify(sentences if isinstance(sentences, list) else [], facts)
     result["model"] = {k: reply[k] for k in ("provider", "model", "seconds")}
     return result

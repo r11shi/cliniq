@@ -12,7 +12,10 @@ import re
 
 DIGITS = str.maketrans("०१२३४५६७८९", "0123456789")
 NUMBER = re.compile(r"\d+(?:[.,]\d+)?")
-DOSE = re.compile(r"\b\d+(?:\.\d+)?\s?(?:mg|mcg|µg|ml|units?|iu|टैबलेट|गोळ्या|tablets?)\b", re.IGNORECASE)
+DOSE = re.compile(r"\b\d+(?:\.\d+)?\s?(?:mg|mcg|µg|ml|units?|iu|टैबलेट|गोळ्या|tablets?)\b(?!\s*/)", re.IGNORECASE)
+# Scripts that should never appear in English, Hindi or Marathi output (model glitches).
+FOREIGN_SCRIPT = re.compile(r"[\u0400-\u04FF\u0600-\u06FF\u4E00-\u9FFF\u3040-\u30FF\u0E00-\u0E7F]")
+INLINE_CITE = re.compile(r"\s*[\[(]\s*F\d+(?:\s*[,;]\s*F\d+)*\s*[\])]")
 CERTAIN = re.compile(r"\byou (?:definitely |certainly )?have (?:diabetes|hypertension|asthma|heart disease|a stroke)\b"
                      r"|\bdiagnosed with\b|\bconfirms? (?:that )?you\b", re.IGNORECASE)
 
@@ -28,10 +31,16 @@ def facts_block(facts):
 def parse_json(raw):
     raw = (raw or "").strip()
     raw = re.sub(r"^```(?:json)?|```$", "", raw, flags=re.MULTILINE).strip()
-    start, end = raw.find("{"), raw.rfind("}")
-    if start < 0 or end < start:
-        raise ValueError("no JSON object")
-    return json.loads(raw[start:end + 1])
+    decoder = json.JSONDecoder()
+    for i, ch in enumerate(raw):
+        if ch == "{":
+            try:
+                value, _ = decoder.raw_decode(raw[i:])
+                if isinstance(value, dict):
+                    return value
+            except json.JSONDecodeError:
+                continue
+    raise ValueError("no JSON object")
 
 
 def close(a, b):
@@ -42,8 +51,10 @@ def verify(sentences, facts, allow_small_counts=True):
     by_id = {f["id"]: f for f in facts}
     kept, dropped = [], []
     for s in sentences:
-        text = str(s.get("text", "")).strip()
+        raw = str(s.get("text", ""))
         cites = [c for c in s.get("cites", []) if isinstance(c, str)]
+        cites += [c for c in re.findall(r"F\d+", " ".join(INLINE_CITE.findall(raw))) if c not in cites]
+        text = INLINE_CITE.sub("", raw).strip()
         reason = None
         if not text:
             continue
@@ -51,6 +62,8 @@ def verify(sentences, facts, allow_small_counts=True):
             reason = "no citation"
         elif any(c not in by_id for c in cites):
             reason = "unknown citation"
+        elif FOREIGN_SCRIPT.search(text):
+            reason = "unexpected script"
         elif DOSE.search(text.translate(DIGITS)):
             reason = "medication dose"
         elif CERTAIN.search(text):
