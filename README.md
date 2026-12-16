@@ -21,6 +21,12 @@ A chat assistant, in **English, हिन्दी or मराठी** (typed o
 
 It does **not** diagnose or prescribe.
 
+**New here? Read [GUIDE.md](GUIDE.md)** (also in the app under *How it works*): what it is, the method and the numbers, in 5 minutes.
+
+**The assistant, Asha.** The chat is led by *Asha*, an illustrated character whose face reflects the step (thinking, concerned when a red flag fires, happy when the brief is ready). A progress bar shows the five steps: About you → Report → Questions → Results → Doctor brief.
+
+**Accounts (optional).** Guests can do a full check-up. Signing in (email + password, PBKDF2-SHA256 hashes, HMAC-signed tokens) links check-ups to the account: they then open on any device and only for that account (a shared doctor brief still opens through its own link). Guest check-ups on the device are moved into the account on sign-in. Set `AUTH_SECRET` (falls back to `RECORD_KEY`) so tokens survive restarts.
+
 ## Architecture: each part does the job it is reliable at
 
 ```mermaid
