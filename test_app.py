@@ -28,9 +28,14 @@ def start(env, requests):
 with tempfile.TemporaryDirectory() as temp, sync_playwright() as pw:
     env = {**os.environ,"PORT":"8931","HOST":"127.0.0.1","CLINIQ_DB":str(Path(temp)/"test.sqlite"),
            "DATABASE_URL":"","RENDER":"","MED_LOCAL":"","MED_SPACE":"","CLINIQ_HTTPS":""}
+    live_model=bool(os.getenv("CLINIQ_TEST_LIVE_MODEL"))
+    if not live_model:
+        env["MED_LLAMA_URL"]=""
     code = subprocess.check_output([sys.executable,"invite.py","doctor@example.test"],text=True,env=env).strip()
     browser = pw.chromium.launch(executable_path=os.getenv("CHROME") or None,args=["--no-sandbox"])
     page = browser.new_page()
+    if live_model:
+        page.set_default_timeout(90000)
     errors = []
     page.on("pageerror",lambda err:errors.append(str(err)))
     page.on("dialog",lambda dialog:dialog.accept())
@@ -52,10 +57,15 @@ with tempfile.TemporaryDirectory() as temp, sync_playwright() as pw:
         page.fill('[name="password"]', PW)
         page.click("#auth-submit")
         page.wait_for_selector("#buddy")
+        if live_model:
+            page.check("#chat-model")
         page.fill("#question","What does HbA1c mean?")
         page.click("#send-question")
         page.locator("#chat-log a").wait_for()
         assert "niddk.nih.gov" in page.locator("#chat-log a").get_attribute("href")
+        if live_model:
+            page.get_by_text("MedGemma selected the lookup",exact=True).wait_for()
+            page.uncheck("#chat-model")
         page.fill("#question","Log my BP 130/80")
         page.click("#send-question")
         page.get_by_role("button",name="Review check-in").click()
@@ -108,7 +118,8 @@ with tempfile.TemporaryDirectory() as temp, sync_playwright() as pw:
         assert reply["tool"]=="emergency" and reply["engine"]=="rules"
         assert "survey" not in brief and "research" not in brief
         assert doctor.get(f"/api/checkins/{id}/brief").json()["survey"]["n"]==53328
-        assert page.request.post(URL+f"/api/checkins/{id}/agenda",data={"consent":True}).status==503
+        if not live_model:
+            assert page.request.post(URL+f"/api/checkins/{id}/agenda",data={"consent":True}).status==503
         for locale in ["hi","mr","en"]:
             page.select_option("#language",locale)
             page.set_viewport_size({"width":360,"height":820})

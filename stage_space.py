@@ -10,7 +10,7 @@ def main():
     parser.add_argument("destination",type=Path)
     output=parser.parse_args().destination
     output.mkdir(parents=True,exist_ok=False)
-    for filename in ("space_app.py","med.py","clinical.py","requirements-med.txt"):
+    for filename in ("space_app.py","med.py","clinical.py","llama_backend.py","requirements-med.txt"):
         shutil.copy2(ROOT/filename,output/filename)
     shutil.copy2(ROOT/"requirements-space.txt",output/"requirements.txt")
     (output/"README.md").write_text(

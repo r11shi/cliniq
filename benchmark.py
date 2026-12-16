@@ -2,8 +2,10 @@
 import argparse
 import json
 import math
+import os
 import random
 import re
+import sys
 import time
 
 from datasets import load_dataset
@@ -37,6 +39,9 @@ def main():
     parser.add_argument("--space",action="store_true",help="Use the Space configured in MED_SPACE and MED_KEY")
     parser.add_argument("--batch-size",type=int,default=4,choices=range(1,9))
     parser.add_argument("--validate-data",action="store_true")
+    parser.add_argument("--constrained-choice",action="store_true",
+                        help="Restrict local llama.cpp exam output to one A–D choice")
+    parser.add_argument("--progress",action="store_true",help="Write batch progress to stderr")
     args=parser.parse_args()
     meta,records=load_examples(args.dataset)
     assert all(gold in range(4) and len(choices)==4 and all(choices) for _,_,choices,gold in records)
@@ -46,15 +51,19 @@ def main():
     n=args.n or len(records)
     if not 0<n<=len(records):
         parser.error("n outside available split")
+    if args.constrained_choice and (args.space or not os.getenv("MED_LLAMA_URL")):
+        parser.error("--constrained-choice requires MED_LLAMA_URL and a local run")
     if args.space:
         from inference_client import space_predict
         def infer(items):
             return space_predict({"mode":"benchmark","items":items},timeout=120)
     else:
-        infer=answer_exam_batch
+        def infer(items):
+            return answer_exam_batch(items,choice_letters=args.constrained_choice)
     results=[]
     start=time.monotonic()
     revision=None
+    runtime=None
     failure=None
     for offset in range(0,n,args.batch_size):
         batch=records[offset:min(offset+args.batch_size,n)]
@@ -62,9 +71,10 @@ def main():
             response=infer([dict(question=question,choices=choices) for _,question,choices,_ in batch])
             if response["model"]!=MODEL or len(response["items"])!=len(batch):
                 raise ValueError("Unexpected model output.")
-            if results and response["revision"]!=revision:
+            if results and (response["revision"]!=revision or response.get("runtime")!=runtime):
                 raise ValueError("Model revision changed during the run.")
             revision=response["revision"]
+            runtime=response.get("runtime")
         except Exception as error:
             failure=type(error).__name__
             break
@@ -72,9 +82,13 @@ def main():
             answer=item["answer"]
             pred="ABCD".index(answer) if isinstance(answer,str) and re.fullmatch("[ABCD]",answer) else -1
             results.append(dict(id=id,prediction=pred,gold=gold,seconds=item["seconds"]))
+        if args.progress and (len(results)%20==0 or len(results)==n):
+            print(f"{args.dataset}: {len(results)}/{n} scored",file=sys.stderr,flush=True)
     scored=len(results)
     correct=sum(row["prediction"]==row["gold"] for row in results)
-    print(json.dumps(meta | dict(model=MODEL,model_commit=revision,requested=n,scored=scored,
+    print(json.dumps(meta | dict(model=MODEL,model_commit=revision,runtime=runtime,
+          decoding="choice A–D grammar" if args.constrained_choice else "free generation, exact answer letter",
+          requested=n,scored=scored,
           complete=scored==n,failure=failure,accuracy=correct/scored if scored else None,
           wilson_95=wilson(correct,scored) if scored else None,invalid=sum(row["prediction"]<0 for row in results),
           total_seconds=round(time.monotonic()-start,3),results=results)))

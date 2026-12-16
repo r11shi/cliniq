@@ -305,7 +305,8 @@ def agenda(id: str,body: Consent,user=Depends(actor)):
         reject(502,"MedGemma did not return a verified agenda. The saved brief is ready to use.")
 
 def model_enabled():
-    return os.getenv("MED_LOCAL")=="1" or bool(os.getenv("MED_SPACE") and os.getenv("MED_KEY"))
+    return (os.getenv("MED_LOCAL")=="1" or bool(os.getenv("MED_LLAMA_URL")) or
+            bool(os.getenv("MED_SPACE") and os.getenv("MED_KEY")))
 
 def invoke_model(mode, data):
     if not model_enabled():
@@ -313,7 +314,7 @@ def invoke_model(mode, data):
     if not MODEL_LOCK.acquire(False):
         reject(429,"Model busy. Try again shortly.")
     try:
-        if os.getenv("MED_LOCAL")=="1":
+        if os.getenv("MED_LOCAL")=="1" or os.getenv("MED_LLAMA_URL"):
             from med import agenda as generate_agenda, chat_plan
             return generate_agenda(data) if mode=="agenda" else chat_plan(data)
         from inference_client import space_predict

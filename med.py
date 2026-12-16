@@ -17,6 +17,9 @@ def load():
     return model.eval(), AutoProcessor.from_pretrained(MODEL, revision=revision)
 
 def generate(prompt, limit=192):
+    if os.getenv("MED_LLAMA_URL"):
+        from llama_backend import generate_local
+        return generate_local(prompt,limit)
     import torch
     model, processor = load()
     messages = [{"role":"user","content":[{"type":"text","text":prompt}]}]
@@ -59,12 +62,20 @@ def chat_plan(data):
     return parse_json(generate(prompt+json.dumps(data,ensure_ascii=False),100))
 
 
-def answer_exam_batch(items):
+def answer_exam_batch(items, choice_letters=False):
     """Use the exact same prompt on local GPUs and the Space."""
     import time
     if not 1<=len(items)<=8:
         raise ValueError("Use one to eight questions per batch.")
-    model,_=load()
+    if os.getenv("MED_LLAMA_URL"):
+        revision=os.getenv("MED_LLAMA_REVISION")
+        runtime=os.getenv("MED_LLAMA_VARIANT","llama.cpp GGUF")
+    else:
+        model,_=load()
+        revision=getattr(model.config,"_commit_hash",None)
+        runtime="Transformers"
+    if choice_letters and not os.getenv("MED_LLAMA_URL"):
+        raise ValueError("Constrained choice scoring requires the local llama.cpp backend.")
     rows=[]
     for item in items:
         question=item["question"]
@@ -73,7 +84,11 @@ def answer_exam_batch(items):
             raise ValueError("Invalid benchmark example.")
         options="\n".join(k+". "+value for k,value in zip("ABCD",choices))
         started=time.monotonic()
-        answer=generate("Select the single best answer to the medical exam question. Output only A, B, C or D.\n"
-                        +question+"\n"+options,8)
+        prompt="Select the single best answer to the medical exam question. Output only A, B, C or D.\n"+question+"\n"+options
+        if choice_letters:
+            from llama_backend import generate_local
+            answer=generate_local(prompt,2,choice_letters=True)
+        else:
+            answer=generate(prompt,8)
         rows.append(dict(answer=answer,seconds=round(time.monotonic()-started,3)))
-    return dict(model=MODEL, revision=getattr(model.config,"_commit_hash",None), items=rows)
+    return dict(model=MODEL,revision=revision,runtime=runtime,items=rows)
