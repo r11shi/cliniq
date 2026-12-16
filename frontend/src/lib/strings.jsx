@@ -219,6 +219,7 @@ const SHORT = {
     spec_physician: "General physician", spec_diabetologist: "Diabetologist", spec_cardiologist: "Cardiologist", spec_neurologist: "Neurologist",
     spec_pulmonologist: "Chest specialist", spec_nephrologist: "Kidney specialist", spec_gastroenterologist: "Liver specialist", spec_emergency: "Emergency department",
     disclaimer: "Screening, not a diagnosis. Emergency: 112 / 108.",
+    aiLeft: "{n} AI left today", aiLeftHint: "Free AI replies left today. Resets daily. After that, Asha replies with rule-based answers.",
   },
   hi: {
     hello: "नमस्ते, मैं आशा", helloSub: "रिपोर्ट दिखाइए या बताइए आप कैसा महसूस कर रहे हैं।",
@@ -238,6 +239,7 @@ const SHORT = {
     spec_physician: "जनरल फ़िज़िशियन", spec_diabetologist: "डायबिटीज़ विशेषज्ञ", spec_cardiologist: "हृदय रोग विशेषज्ञ", spec_neurologist: "न्यूरोलॉजिस्ट",
     spec_pulmonologist: "छाती रोग विशेषज्ञ", spec_nephrologist: "किडनी विशेषज्ञ", spec_gastroenterologist: "लिवर विशेषज्ञ", spec_emergency: "इमरजेंसी विभाग",
     disclaimer: "यह जांच है, निदान नहीं। आपातकाल: 112 / 108.",
+    aiLeft: "आज {n} AI बाकी", aiLeftHint: "आज के मुफ़्त AI जवाब। रोज़ रीसेट होते हैं।",
   },
   mr: {
     hello: "नमस्कार, मी आशा", helloSub: "रिपोर्ट द्या किंवा तुम्हाला कसं वाटतंय ते सांगा.",
@@ -257,6 +259,7 @@ const SHORT = {
     spec_physician: "जनरल फिजिशियन", spec_diabetologist: "मधुमेह तज्ज्ञ", spec_cardiologist: "हृदयरोग तज्ज्ञ", spec_neurologist: "न्यूरोलॉजिस्ट",
     spec_pulmonologist: "छाती विकार तज्ज्ञ", spec_nephrologist: "किडनी तज्ज्ञ", spec_gastroenterologist: "यकृत तज्ज्ञ", spec_emergency: "आपत्कालीन विभाग",
     disclaimer: "ही तपासणी आहे, निदान नाही. आपत्कालीन: 112 / 108.",
+    aiLeft: "आज {n} AI शिल्लक", aiLeftHint: "आजची मोफत AI उत्तरे. रोज रीसेट होतात.",
   },
 };
 for (const l of Object.keys(SHORT)) Object.assign(STRINGS[l], SHORT[l]);

@@ -37,15 +37,15 @@ if origins:
     app.add_middleware(CORSMiddleware, allow_origins=origins, allow_methods=["*"], allow_headers=["*"])
 
 _store = None
-_hits = defaultdict(list)
 _hits_lock = threading.Lock()
-LLM_PER_HOUR = int(os.getenv("LLM_CALLS_PER_HOUR", "60"))
 
 
 def store():
     global _store
     if _store is None:
         _store = Store()
+        router.usage_get = _store.count  # persist model counters across restarts
+        router.usage_add = _store.bump
     return _store
 
 
@@ -64,15 +64,22 @@ async def headers(request: Request, call_next):
     return response
 
 
+AI_PER_DAY = int(os.getenv("AI_CALLS_PER_DAY", "40"))
+
+
+def client_key(request: Request):
+    if CURRENT_USER.get():
+        return "user:" + CURRENT_USER.get()
+    return "ip:" + request.headers.get("x-forwarded-for", request.client.host if request.client else "?").split(",")[0].strip()
+
+
 def throttle(request: Request):
-    ip = request.headers.get("x-forwarded-for", request.client.host if request.client else "?").split(",")[0]
-    now = time.time()
-    with _hits_lock:
-        hits = [t for t in _hits[ip] if t > now - 3600]
-        if len(hits) >= LLM_PER_HOUR:
-            raise HTTPException(429, "Too many AI requests from this connection. Try again later.")
-        hits.append(now)
-        _hits[ip] = hits
+    """Spend one unit of this person's daily AI allowance. When it is used up the caller falls back
+    to the rule-based reply (router.NoModel), so the person still gets an answer."""
+    key = f"client:{router.quota_day()}:{client_key(request)}"
+    if store().count(key) >= AI_PER_DAY:
+        raise router.NoModel("daily AI allowance used")
+    store().bump(key)
 
 
 def now():
@@ -307,9 +314,9 @@ async def upload_report(sid: str, request: Request, file: UploadFile = File(...)
     data = await file.read()
     if len(data) > 8 * 1024 * 1024:
         raise HTTPException(413, "File is larger than 8 MB.")
-    if not (file.filename or "").lower().endswith((".pdf", ".txt")):
-        throttle(request)
     try:
+        if not (file.filename or "").lower().endswith((".pdf", ".txt")):
+            throttle(request)
         result = reports.read(data, file.filename, file.content_type)
     except router.NoModel:
         raise HTTPException(503, "Photo reading needs an AI model that is unavailable right now. Upload a PDF or type the values.")
@@ -349,9 +356,9 @@ def facts_for(state):
 @app.post("/api/sessions/{sid}/summary")
 def summary(sid: str, request: Request):
     state = load(sid)
-    throttle(request)
     facts = facts_for(state)
     try:
+        throttle(request)
         result = agent.patient_summary(facts, state["language"])
     except router.NoModel:
         result = agent.facts_fallback(facts)
@@ -363,9 +370,9 @@ def summary(sid: str, request: Request):
 @app.post("/api/sessions/{sid}/brief")
 def brief(sid: str, request: Request):
     state = load(sid)
-    throttle(request)
     facts = facts_for(state)
     try:
+        throttle(request)
         result = agent.doctor_brief(facts)
     except router.NoModel:
         result = agent.facts_fallback(facts, sections=True)
@@ -384,9 +391,9 @@ def ask(sid: str, body: Question, request: Request):
     state = load(sid)
     values = plain_values(state)
     safety = redflags.evaluate(set(state["acute"]), values, state["texts"] + [body.text])
-    throttle(request)
     facts = facts_for(state)
     try:
+        throttle(request)
         result = agent.answer_question(facts, body.text, state["language"])
     except router.NoModel:
         result = {"sentences": [{"text": i18n.BUSY[state["language"]], "cites": []}], "dropped": [], "grounding_rate": None,
@@ -538,6 +545,14 @@ def records(body: RecordIds):
         except HTTPException:
             continue
     return out
+
+
+@app.get("/api/usage")
+def usage(request: Request):
+    """This person's AI allowance for today, plus each model's count against its daily cap."""
+    day = router.quota_day()
+    return {"used": store().count(f"client:{day}:{client_key(request)}"), "limit": AI_PER_DAY,
+            "resets": "midnight Pacific time", "models": router.status()}
 
 
 @app.get("/api/evidence")

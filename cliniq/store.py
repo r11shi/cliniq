@@ -40,6 +40,7 @@ class Store:
             c.execute("CREATE TABLE IF NOT EXISTS shares (token TEXT PRIMARY KEY, session_id TEXT NOT NULL, created DOUBLE PRECISION NOT NULL)")
             c.execute("CREATE TABLE IF NOT EXISTS users (id TEXT PRIMARY KEY, email TEXT UNIQUE NOT NULL, name TEXT NOT NULL, "
                       "password TEXT NOT NULL, created DOUBLE PRECISION NOT NULL)")
+            c.execute("CREATE TABLE IF NOT EXISTS usage (k TEXT PRIMARY KEY, n INTEGER NOT NULL)")
             c.execute("CREATE TABLE IF NOT EXISTS owners (session_id TEXT PRIMARY KEY, user_id TEXT NOT NULL, created DOUBLE PRECISION NOT NULL)")
 
     def connect(self):
@@ -119,3 +120,13 @@ class Store:
         with _lock, self.connect() as c:
             rows = c.execute(self.q("SELECT session_id FROM owners WHERE user_id = ? ORDER BY created DESC"), (uid,)).fetchall()
         return [r[0] for r in rows]
+
+    # Daily AI request counters (per model and per person), keyed like "model:2026-12-16:gemini-...".
+    def count(self, key):
+        with _lock, self.connect() as c:
+            row = c.execute(self.q("SELECT n FROM usage WHERE k = ?"), (key,)).fetchone()
+        return row[0] if row else 0
+
+    def bump(self, key):
+        with _lock, self.connect() as c:
+            c.execute(self.q("INSERT INTO usage (k, n) VALUES (?, 1) ON CONFLICT (k) DO UPDATE SET n = usage.n + 1"), (key,))

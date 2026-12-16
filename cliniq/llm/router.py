@@ -28,6 +28,28 @@ class NoModel(RuntimeError):
     pass
 
 
+# Free tiers count requests per day and reset at midnight Pacific time. We count every request we
+# send and stop using a model once it reaches its cap (set below the published free limits), so
+# the app falls through to a model with quota left instead of hitting 429s.
+DAILY_CAP = {"gemini": 450, "gemma": 14000, "groq": 90, "openrouter": 45, "medgemma": 0}  # 0 = no cap
+_memory_counts = {}
+usage_get = lambda key: _memory_counts.get(key, 0)  # noqa: E731  (replaced by persistent storage in main.py)
+
+
+def usage_add(key):
+    _memory_counts[key] = _memory_counts.get(key, 0) + 1
+
+
+def quota_day():
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+    return datetime.now(ZoneInfo("America/Los_Angeles")).strftime("%Y-%m-%d")
+
+
+def cap(family):
+    return int(os.getenv(f"{family.upper()}_DAILY_LIMIT", DAILY_CAP.get(family, 0)))
+
+
 def _models(env, default):
     return [m.strip() for m in os.getenv(env, default).split(",") if m.strip()]
 
@@ -64,8 +86,9 @@ CHAINS = {
 
 
 def status():
-    now = time.time()
-    return [{"family": p["family"], "model": p["model"], "cooling": _cool.get(p["model"], 0) > now} for p in providers()]
+    now, day = time.time(), quota_day()
+    return [{"family": p["family"], "model": p["model"], "cooling": _cool.get(p["model"], 0) > now,
+             "used_today": usage_get(f"model:{day}:{p['model']}"), "daily_cap": cap(p["family"]) or None} for p in providers()]
 
 
 def chat(task, messages, max_tokens=900, temperature=0.2, json_mode=False, accept=None):
@@ -79,6 +102,10 @@ def chat(task, messages, max_tokens=900, temperature=0.2, json_mode=False, accep
         for p in (x for x in table if x["family"] == family):
             model = p["model"]
             if _cool.get(model, 0) > time.time():
+                continue
+            counter = f"model:{quota_day()}:{model}"
+            if cap(family) and usage_get(counter) >= cap(family):
+                errors.append(f"{model}: daily cap reached")
                 continue
             body = {"model": model, "messages": messages, "max_tokens": max_tokens, "temperature": temperature}
             if json_mode and family in ("gemini", "groq", "openrouter"):
@@ -95,6 +122,7 @@ def chat(task, messages, max_tokens=900, temperature=0.2, json_mode=False, accep
                 body["chat_template_kwargs"] = {"enable_thinking": False}
             for attempt in range(2):
                 started = time.time()
+                usage_add(counter)
                 try:
                     r = httpx.post(f"{p['base']}/chat/completions", json=body,
                                    timeout=MEDGEMMA_TIMEOUT if family == "medgemma" else TIMEOUT,

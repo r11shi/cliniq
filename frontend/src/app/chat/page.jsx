@@ -67,6 +67,10 @@ function ChatInner() {
   const [pending, setPending] = useState({});
   const [share, setShare] = useState(null);
   const [lastModel, setLastModel] = useState(null);
+  const [usage, setUsage] = useState(null);
+  useEffect(() => {
+    if (!busy) api("/usage").then(setUsage).catch(() => {});
+  }, [busy]);
   const fileRef = useRef(null);
   const endRef = useRef(null);
   const viewRef = useRef(null);
@@ -495,6 +499,11 @@ function ChatInner() {
               <p className="font-display text-[17px] font-semibold leading-none">Asha</p>
               <div className="mt-1.5 h-1 w-28 rounded-full bg-muted"><div className="h-1 rounded-full bg-primary transition-all duration-700" style={{ width: `${(done / 5) * 100}%` }} /></div>
             </div>
+            {usage && (
+              <span title={t("aiLeftHint")} className={`rounded-full px-2.5 py-1 text-xs font-semibold ${usage.limit - usage.used <= 5 ? "bg-amber-100 text-amber-900 dark:bg-amber-500/15 dark:text-amber-100" : "bg-muted text-muted-foreground"}`}>
+                ✦ {t("aiLeft").replace("{n}", Math.max(0, usage.limit - usage.used))}
+              </span>
+            )}
             <button onClick={() => (window.location.href = "/chat/")} title={t("newCheck")} className="grid size-9 place-items-center rounded-full hover:bg-muted"><Plus className="size-4" /></button>
             <button onClick={remove} title={t("deleteData")} className="grid size-9 place-items-center rounded-full text-muted-foreground hover:bg-red-500/10 hover:text-red-600"><Trash2 className="size-4" /></button>
           </div>
