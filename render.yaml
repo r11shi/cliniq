@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: cliniq
+    runtime: python
+    plan: free
+    buildCommand: python -m compileall server.py med.py
+    startCommand: python server.py
+    healthCheckPath: /
+    envVars:
+      - key: HOST
+        value: 0.0.0.0

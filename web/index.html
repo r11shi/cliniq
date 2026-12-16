@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ClinIQ · Heart failure review</title>
+<link rel="stylesheet" href="style.css">
+<header><b><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="10" fill="#176558"/><path d="M4 17h7l3-9 4 16 3-10 2 3h5" fill="none" stroke="white" stroke-width="2"/></svg>ClinIQ</b><select id="lang" aria-label="Language"><option value="en">English</option><option value="hi">हिन्दी</option><option value="mr">मराठी</option></select></header>
+<main>
+<small data-i="0"></small><h1 data-i="1"></h1><p data-i="2"></p>
+<section id="intake"><div id="warning"></div><label id="flag"><input type="checkbox" id="urgent"><span></span></label><div id="paths"></div><div id="follow"></div></section><div class="layout">
+<section>
+<h2 data-i="3"></h2>
+<div id="matrix"></div>
+<hr><h2 data-i="4"></h2>
+<textarea maxlength="1200" id="note" aria-label="Visit notes"></textarea>
+<div class="bar"><button id="voice" data-i="5"></button><button id="clear" data-i="6"></button></div>
+<p id="privacy" data-i="7"></p>
+</section>
+<aside>
+<section class="brief">
+<small data-i="8"></small><h2 id="progress"></h2><progress max="4" value="0"></progress>
+<div id="summary"></div>
+<div id="answers"></div><p id="story"></p>
+<h3 data-i="9"></h3><ol id="questions"></ol>
+<button id="ai" data-i="10"></button><p role="status" id="status"></p>
+<button class="primary" id="print" data-i="11"></button>
+</section>
+<details><summary data-i="12"></summary><p data-i="13"></p>
+<strong id="score"></strong><div id="why"></div>
+<p id="posterior"></p><p id="cohort"></p><table><thead><tr><th>Model</th><th>AUROC</th><th>AP</th><th>Brier</th></tr></thead><tbody></tbody></table>
+<p data-i="14"></p>
+<a href="https://archive.ics.uci.edu/dataset/519/heart+failure+clinical+records">UCI · Heart Failure Clinical Records ↗</a></details>
+</aside></div></main>
+<script src="model.js"></script><script src="intake.js"></script><script src="app.js"></script></html>
