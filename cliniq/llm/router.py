@@ -18,6 +18,8 @@ import httpx
 
 GEMINI_BASE = "https://generativelanguage.googleapis.com/v1beta/openai"
 TIMEOUT = float(os.getenv("LLM_TIMEOUT", "60"))
+# A CPU llama.cpp server writes ~5-10 tokens/s, so a brief can take a few minutes.
+MEDGEMMA_TIMEOUT = float(os.getenv("MEDGEMMA_TIMEOUT", "240"))
 _cool = {}
 _lock = threading.Lock()
 
@@ -88,10 +90,14 @@ def chat(task, messages, max_tokens=900, temperature=0.2, json_mode=False, accep
                 body["messages"] = _fold_system(messages)
                 # Its visible thinking counts against the token limit.
                 body["max_tokens"] = max(max_tokens * 3, 3000)
+            if family == "medgemma":
+                # llama.cpp: keep MedGemma 2's thinking channel off so the reply is the answer only.
+                body["chat_template_kwargs"] = {"enable_thinking": False}
             for attempt in range(2):
                 started = time.time()
                 try:
-                    r = httpx.post(f"{p['base']}/chat/completions", json=body, timeout=TIMEOUT,
+                    r = httpx.post(f"{p['base']}/chat/completions", json=body,
+                                   timeout=MEDGEMMA_TIMEOUT if family == "medgemma" else TIMEOUT,
                                    headers={"Authorization": f"Bearer {p['key']}"})
                     if r.status_code == 503 and attempt == 0:
                         time.sleep(1.5)
@@ -113,7 +119,7 @@ def chat(task, messages, max_tokens=900, temperature=0.2, json_mode=False, accep
     raise NoModel("; ".join(errors) or "no language model configured")
 
 
-THINKING = re.compile(r"<(thought|think|thinking)>.*?</\1>", re.DOTALL | re.IGNORECASE)
+THINKING = re.compile(r"<(thought|think|thinking)>.*?</\1>|<\|channel>.*?<channel\|>", re.DOTALL | re.IGNORECASE)
 
 
 def strip_thinking(text):
