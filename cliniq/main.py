@@ -408,7 +408,7 @@ async def http_error(_request, error):
 if STATIC.exists():
     app.mount("/_next", StaticFiles(directory=STATIC / "_next"), name="next")
 
-    @app.get("/{path:path}", include_in_schema=False)
+    @app.api_route("/{path:path}", methods=["GET", "HEAD"], include_in_schema=False)
     def frontend(path: str):
         for candidate in (STATIC / path, STATIC / f"{path}.html", STATIC / path / "index.html"):
             if candidate.is_file() and STATIC in candidate.resolve().parents:

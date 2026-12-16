@@ -60,19 +60,23 @@ def status(p, q):
     return "uncertain"
 
 
-def explain(values, condition, base_p):
-    """Occlusion attribution: how much each known input moves the estimate.
+def explain(values, condition):
+    """Occlusion attribution: how much each known input moves the model score.
 
     The models were trained with inputs randomly hidden, so removing a known value
-    is a meaningful counterfactual ("as if this were not known").
+    is a meaningful counterfactual ("as if this were not known"). Effects use the
+    smooth uncalibrated score, because the step-shaped isotonic map would give
+    many inputs identical effects.
     """
     known = [k for k in FEATURE_KEYS if k in values and k not in ("age", "male")]
     if not known:
         return []
+    model = artifact()["conditions"][condition]["model"]
+    base_p = float(model.predict_proba(frame(values))[:, 1][0])
     X = frame(values, len(known))
     for i, k in enumerate(known):
         X.loc[i, k] = np.nan
-    without = predict_many(X)[condition]
+    without = model.predict_proba(X)[:, 1]
     effects = [{"feature": k, "label": BY_KEY[k].label, "value": values[k],
                 "effect": float(base_p - w)} for k, w in zip(known, without)]
     effects.sort(key=lambda e: -abs(e["effect"]))
@@ -105,7 +109,7 @@ def assess(values):
             "probability": p, "baseline": entry["train_prevalence"],
             "relative": p / entry["train_prevalence"],
             "status": "uncertain" if unusual else status(p, entry["conformal"]),
-            "drivers": explain(values, condition, p),
+            "drivers": explain(values, condition),
         })
     known = sum(1 for k in FEATURE_KEYS if k in values)
     return {"ready": True, "conditions": rows, "inputs_known": known, "inputs_total": len(FEATURE_KEYS),

@@ -44,13 +44,17 @@ def text_from_pdf(data):
         return "\n".join((page.extract_text() or "") for page in pdf.pages[:10])
 
 
+DECIMALS = {"glucose": 0, "total_chol": 0, "hdl": 0, "triglycerides": 0, "creatinine": 2, "uric_acid": 1,
+            "hemoglobin": 1, "hba1c": 1, "wbc": 1, "platelets": 0}
+
+
 def convert(key, value, unit):
     unit = (unit or "").strip().lower().replace(" ", "")
     if key == "hba1c" and "mmol/mol" in unit:
-        return round(value / 10.929 + 2.15, 2)
+        return round(value / 10.929 + 2.15, 1)
     for u, factor in CONVERT.get(key, {}).items():
         if unit.startswith(u) and factor:
-            return round(value * factor, 3)
+            return round(value * factor, DECIMALS.get(key, 2))
     return value
 
 

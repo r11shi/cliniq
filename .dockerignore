@@ -1,0 +1,8 @@
+.git
+.venv
+data
+legacy
+**/node_modules
+frontend/.next
+frontend/out
+**/__pycache__

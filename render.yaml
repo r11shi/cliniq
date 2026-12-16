@@ -1,15 +1,22 @@
 services:
   - type: web
     name: cliniq
-    runtime: python
+    runtime: docker
     plan: free
-    buildCommand: pip install -r requirements-app.txt
-    startCommand: python server.py
+    dockerfilePath: ./Dockerfile
     healthCheckPath: /api/health
     envVars:
-      - key: HOST
-        value: 0.0.0.0
       - key: RECORD_KEY
         generateValue: true
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+      - key: OPENROUTER_API_KEY
+        sync: false
+      - key: MEDGEMMA_URL
+        sync: false
+      - key: MEDGEMMA_KEY
+        sync: false
       - key: DATABASE_URL
         sync: false
