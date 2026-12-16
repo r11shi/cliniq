@@ -188,19 +188,26 @@
   }
 }
 @layer utilities {
-  .panel { @apply rounded-[24px] border border-border bg-card shadow-[0_1px_2px_rgba(13,31,25,0.04),0_8px_24px_-12px_rgba(13,31,25,0.08)]; }
+  .panel { @apply rounded-[28px] bg-card shadow-[0_1px_2px_rgba(13,31,25,0.04),0_12px_32px_-16px_rgba(13,31,25,0.12)]; }
   .chip { @apply inline-flex items-center gap-1.5 rounded-full bg-accent px-3 py-1 text-[12px] font-semibold text-accent-foreground; }
   .btn-primary { @apply inline-flex h-11 items-center justify-center gap-2 rounded-full bg-primary px-5 text-[14px] font-semibold text-primary-foreground shadow-[0_6px_16px_-6px_rgba(15,122,85,0.55)] transition hover:brightness-110 active:scale-[0.98] disabled:opacity-40 disabled:shadow-none; }
   .btn-ghost { @apply inline-flex h-11 items-center justify-center gap-2 rounded-full border border-border bg-card px-5 text-[14px] font-semibold transition hover:bg-muted disabled:opacity-40; }
-  .label-caps { @apply text-[11px] font-bold uppercase tracking-[0.08em] text-muted-foreground; }
+  .label-caps { @apply text-[12px] font-semibold text-muted-foreground; }
   .field { @apply h-11 w-full rounded-2xl border border-input bg-background px-4 text-[15px] outline-none transition focus:border-primary focus:ring-4 focus:ring-primary/15; }
   .scrollbar-hide::-webkit-scrollbar { display: none; }
   @keyframes asha-blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(0.1); } }
-  .asha-blink { transform-origin: 50% 46%; animation: asha-blink 4.5s infinite; }
+  .asha-blink { transform-origin: 50% 23%; transform-box: view-box; animation: asha-blink 4.5s infinite; }
+  @keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+  .animate-bob { animation: bob 3.2s ease-in-out infinite; }
+  .font-display { font-family: "Fraunces Variable", Georgia, serif; font-variation-settings: "SOFT" 100, "WONK" 0, "opsz" 72; letter-spacing: -0.02em; }
   @keyframes typing { 0%, 60%, 100% { transform: translateY(0); opacity: .4; } 30% { transform: translateY(-4px); opacity: 1; } }
   .typing-dot { @apply inline-block size-1.5 rounded-full bg-primary; animation: typing 1.2s infinite; }
 }
 @media print {
   aside, nav, .no-print { display: none !important; }
   body { background: white; color: black; }
+}
+
+@layer base {
+  h1, h2, h3 { font-family: "Fraunces Variable", Georgia, serif; font-variation-settings: "SOFT" 100, "WONK" 0; letter-spacing: -0.02em; }
 }

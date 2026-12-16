@@ -4,116 +4,105 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { useTheme } from "next-themes";
-import { BarChart3, BookOpen, History, LogIn, LogOut, MessageCircleHeart, Moon, Stethoscope, Sun } from "lucide-react";
+import { BookOpen, FolderHeart, LogIn, LogOut, MessageCircle, Moon, Stethoscope, Sun } from "lucide-react";
 import { useLang } from "@/lib/strings";
 import { useAuth } from "@/lib/useAuth";
+import Asha from "@/components/cliniq/Asha";
 
 const LANGS = [["en", "EN"], ["hi", "हिं"], ["mr", "मरा"]];
 
-export function Logo({ small = false }) {
+export function Logo({ size = 34 }) {
   return (
-    <Link href="/" className="flex items-center gap-2.5">
-      <span className={`grid place-items-center rounded-[14px] bg-primary text-primary-foreground shadow-[0_6px_16px_-6px_rgba(15,122,85,0.6)] ${small ? "size-8" : "size-10"}`}>
-        <svg viewBox="0 0 24 24" className={small ? "size-4" : "size-5"} fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M3 12h4l2-5 4 10 2-5h6" />
-        </svg>
-      </span>
-      <span className="leading-tight">
-        <span className="block text-[16px] font-extrabold tracking-tight">ClinIQ</span>
-        {!small && <span className="block text-[11px] font-semibold text-muted-foreground">with Asha</span>}
-      </span>
+    <Link href="/" className="flex items-center gap-2">
+      <Asha size={size} />
+      <span className="font-display text-[22px] font-semibold leading-none">ClinIQ</span>
     </Link>
+  );
+}
+
+function LangSwitch({ small }) {
+  const { lang, setLang } = useLang();
+  return (
+    <div className="flex rounded-full bg-muted p-0.5">
+      {LANGS.map(([code, name]) => (
+        <button key={code} onClick={() => setLang(code)} className={`rounded-full font-semibold transition ${small ? "px-2.5 py-1 text-[11px]" : "flex-1 py-1.5 text-xs"} ${lang === code ? "bg-card shadow-sm" : "text-muted-foreground"}`}>{name}</button>
+      ))}
+    </div>
   );
 }
 
 export default function AppShell({ children }) {
   const path = usePathname();
-  const { t, lang, setLang } = useLang();
+  const { t } = useLang();
   const { user, signOut } = useAuth();
   const { resolvedTheme, setTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
   if (path === "/") return children;
+  const chat = path.startsWith("/chat");
   const NAV = [
-    { href: "/chat/", label: t("navCheckup"), icon: MessageCircleHeart },
-    { href: "/history/", label: t("navHistory"), icon: History },
+    { href: "/chat/", label: t("navCheckup"), icon: MessageCircle },
+    { href: "/history/", label: t("navHistory"), icon: FolderHeart },
     { href: "/guide/", label: t("navGuide"), icon: BookOpen },
     { href: "/doctor/", label: t("navDoctor"), icon: Stethoscope },
-    { href: "/evidence/", label: t("navEvidence"), icon: BarChart3, desktopOnly: true },
   ];
   const active = (h) => path === h || path === h.slice(0, -1) || (h === "/doctor/" && path.startsWith("/brief"));
   return (
-    <div className="flex min-h-screen bg-background text-foreground">
-      <aside className="sticky top-0 hidden h-screen w-[252px] shrink-0 flex-col border-r border-sidebar-border bg-sidebar lg:flex">
-        <div className="p-6"><Logo /></div>
-        <nav className="flex-1 space-y-1 px-4">
+    <div className="flex h-[100dvh] bg-background text-foreground">
+      <aside className="hidden w-[232px] shrink-0 flex-col p-4 lg:flex">
+        <div className="px-2 py-3"><Logo /></div>
+        <nav className="mt-6 flex-1 space-y-1">
           {NAV.map(({ href, label, icon: Icon }) => (
-            <Link
-              key={href}
-              href={href}
-              className={`flex items-center gap-3 rounded-2xl px-3.5 py-2.5 text-[14px] transition ${active(href) ? "bg-accent font-bold text-accent-foreground" : "font-medium text-muted-foreground hover:bg-muted hover:text-foreground"}`}
-            >
-              <Icon className="size-[18px]" strokeWidth={active(href) ? 2.2 : 1.8} />
-              {label}
+            <Link key={href} href={href}
+              className={`flex items-center gap-3 rounded-full px-4 py-2.5 text-[15px] transition ${active(href) ? "bg-card font-semibold shadow-sm" : "text-muted-foreground hover:text-foreground"}`}>
+              <Icon className={`size-[18px] ${active(href) ? "text-primary" : ""}`} /> {label}
             </Link>
           ))}
         </nav>
-        <div className="space-y-3 p-4">
-          <div className="grid grid-cols-3 gap-1 rounded-full bg-muted p-1">
-            {LANGS.map(([code, name]) => (
-              <button key={code} onClick={() => setLang(code)} className={`rounded-full py-1.5 text-[12px] font-bold transition ${lang === code ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"}`}>
-                {name}
-              </button>
-            ))}
-          </div>
+        <div className="space-y-2">
+          <LangSwitch />
           {mounted && (
-            <div className="rounded-[20px] border border-sidebar-border p-3">
+            <div className="flex items-center gap-2 px-1">
               {user ? (
-                <div className="flex items-center gap-2.5">
-                  <span className="grid size-9 place-items-center rounded-full bg-primary text-sm font-bold text-primary-foreground">{user.name?.[0]?.toUpperCase()}</span>
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-[13px] font-bold">{user.name}</p>
-                    <p className="truncate text-[11px] text-muted-foreground">{user.email}</p>
-                  </div>
-                  <button onClick={signOut} title={t("signOut")} className="grid size-8 place-items-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground"><LogOut className="size-4" /></button>
-                </div>
+                <>
+                  <span className="grid size-8 place-items-center rounded-full bg-primary text-xs font-bold text-primary-foreground">{user.name?.[0]?.toUpperCase()}</span>
+                  <span className="min-w-0 flex-1 truncate text-sm font-semibold">{user.name}</span>
+                  <button onClick={signOut} title={t("signOut")} className="grid size-8 place-items-center rounded-full text-muted-foreground hover:bg-muted"><LogOut className="size-4" /></button>
+                </>
               ) : (
-                <Link href="/login/" className="flex items-center justify-center gap-2 rounded-full bg-foreground py-2 text-[13px] font-bold text-background"><LogIn className="size-4" /> {t("signIn")}</Link>
+                <Link href="/login/" className="flex flex-1 items-center gap-2 rounded-full px-3 py-2 text-sm font-semibold hover:bg-muted"><LogIn className="size-4" /> {t("signIn")}</Link>
               )}
-            </div>
-          )}
-          <div className="flex items-center justify-between px-1">
-            <p className="text-[11px] leading-snug text-muted-foreground">Emergency: 112 / 108</p>
-            {mounted && (
-              <button onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")} title={resolvedTheme === "dark" ? t("lightMode") : t("darkMode")} className="grid size-8 place-items-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground">
+              <button onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")} className="grid size-8 place-items-center rounded-full text-muted-foreground hover:bg-muted">
                 {resolvedTheme === "dark" ? <Sun className="size-4" /> : <Moon className="size-4" />}
               </button>
-            )}
-          </div>
+            </div>
+          )}
         </div>
       </aside>
-      <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex items-center gap-2 border-b border-border bg-background/85 px-4 py-2.5 backdrop-blur lg:hidden">
-          <Logo small />
-          <div className="ml-auto flex items-center gap-1">
-            <div className="flex rounded-full bg-muted p-0.5">
-              {LANGS.map(([code, name]) => (
-                <button key={code} onClick={() => setLang(code)} className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${lang === code ? "bg-card shadow-sm" : "text-muted-foreground"}`}>{name}</button>
-              ))}
-            </div>
+
+      <div className="flex min-w-0 flex-1 flex-col lg:py-3 lg:pr-3">
+        <header className="flex shrink-0 items-center gap-2 px-4 py-2.5 lg:hidden">
+          <Logo size={30} />
+          <div className="ml-auto flex items-center gap-1.5">
+            <LangSwitch small />
+            {chat && <Link href="/history/" title={t("navHistory")} className="grid size-9 place-items-center rounded-full bg-muted"><FolderHeart className="size-4" /></Link>}
             {mounted && (user
-              ? <button onClick={signOut} title={t("signOut")} className="grid size-8 place-items-center rounded-full bg-primary text-xs font-bold text-primary-foreground">{user.name?.[0]?.toUpperCase()}</button>
-              : <Link href="/login/" title={t("signIn")} className="grid size-8 place-items-center rounded-full bg-muted"><LogIn className="size-4" /></Link>)}
+              ? <button onClick={signOut} title={t("signOut")} className="grid size-9 place-items-center rounded-full bg-primary text-xs font-bold text-primary-foreground">{user.name?.[0]?.toUpperCase()}</button>
+              : <Link href="/login/" title={t("signIn")} className="grid size-9 place-items-center rounded-full bg-muted"><LogIn className="size-4" /></Link>)}
           </div>
         </header>
-        <main className="mx-auto w-full min-w-0 max-w-[1240px] flex-1 overflow-x-clip p-4 pb-28 md:p-8 lg:pb-8">{children}</main>
-        <nav className="fixed inset-x-3 bottom-3 z-30 grid grid-cols-4 rounded-full border border-border bg-card/95 p-1 shadow-[0_10px_30px_-10px_rgba(13,31,25,0.3)] backdrop-blur lg:hidden">
-          {NAV.filter((n) => !n.desktopOnly).map(({ href, label, icon: Icon }) => (
-            <Link key={href} href={href} className={`flex flex-col items-center gap-0.5 rounded-full py-1.5 text-[10px] font-semibold ${active(href) ? "bg-accent text-accent-foreground" : "text-muted-foreground"}`}>
-              <Icon className="size-5" /> <span className="max-w-full truncate px-1">{label}</span>
-            </Link>
-          ))}
-        </nav>
+        <main className={`min-h-0 flex-1 lg:rounded-[32px] lg:bg-muted/50 ${chat ? "flex flex-col overflow-hidden" : "overflow-y-auto"}`}>
+          {chat ? children : <div className="mx-auto w-full max-w-3xl px-4 pb-28 pt-4 md:px-8 md:pt-10 lg:pb-10">{children}</div>}
+        </main>
+        {!chat && (
+          <nav className="fixed inset-x-4 bottom-4 z-30 grid grid-cols-4 rounded-full bg-card/95 p-1 shadow-[0_10px_30px_-10px_rgba(13,31,25,0.35)] ring-1 ring-border backdrop-blur lg:hidden">
+            {NAV.map(({ href, label, icon: Icon }) => (
+              <Link key={href} href={href} className={`flex flex-col items-center gap-0.5 rounded-full py-1.5 text-[10px] font-semibold ${active(href) ? "bg-accent text-accent-foreground" : "text-muted-foreground"}`}>
+                <Icon className="size-5" /> <span className="max-w-full truncate px-1">{label}</span>
+              </Link>
+            ))}
+          </nav>
+        )}
       </div>
     </div>
   );

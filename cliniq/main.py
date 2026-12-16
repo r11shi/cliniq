@@ -22,7 +22,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from . import agent, auth, guidelines, i18n, redflags, reports, risk
+from . import agent, auth, care, guidelines, i18n, redflags, reports, risk
 from .features import BY_KEY, CONDITION_LABELS, FEATURES
 from .llm import router
 from .store import Store
@@ -127,6 +127,7 @@ def view(state):
         "questions": questions, "asked": state["asked"], "summary": state.get("summary"),
         "brief": state.get("brief"), "notes": state.get("notes", []), "pending_report": state.get("pending_report"),
         "uncertainty_bits": risk.bits(risk.total_entropy(values)) if assessment["ready"] else None,
+        "care": care.recommend(safety, findings, assessment),
     }
 
 
@@ -286,9 +287,12 @@ def message(sid: str, body: Message, request: Request):
         state["log"].append({"step": "understand", **parsed["model"]})
         understood = {k: parsed[k] for k in ("values", "answers", "acute", "symptoms", "duration", "english")}
     except (router.NoModel, ValueError, json.JSONDecodeError, HTTPException) as error:
-        understood = None
-        note = "AI reading is unavailable right now. Your words were still checked for warning signs, and the form still works."
-        state["log"].append({"step": "understand", "error": str(error)[:200]})
+        # No AI: still read any numbers with the report parser, so the user gets a useful reply.
+        values = {k: v["value"] for k, v in reports.parse_text(body.text).items()}
+        for key, value in values.items():
+            set_value(state, key, value, "patient", eid)
+        understood = {"values": values, "answers": {}, "acute": [], "symptoms": [], "duration": None, "english": body.text}
+        state["log"].append({"step": "understand", "error": str(error)[:200], "fallback": "parser"})
     state["summary"] = state["brief"] = None
     store().put(state)
     out = view(state)
@@ -349,8 +353,8 @@ def summary(sid: str, request: Request):
     facts = facts_for(state)
     try:
         result = agent.patient_summary(facts, state["language"])
-    except router.NoModel as error:
-        raise HTTPException(503, f"No language model is available right now ({error}).")
+    except router.NoModel:
+        result = agent.facts_fallback(facts)
     state["summary"] = {**result, "facts": facts, "at": now()}
     store().put(state)
     return view(state)
@@ -363,8 +367,8 @@ def brief(sid: str, request: Request):
     facts = facts_for(state)
     try:
         result = agent.doctor_brief(facts)
-    except router.NoModel as error:
-        raise HTTPException(503, f"No language model is available right now ({error}).")
+    except router.NoModel:
+        result = agent.facts_fallback(facts, sections=True)
     state["brief"] = {**result, "facts": facts, "at": now()}
     store().put(state)
     return view(state)
@@ -384,8 +388,9 @@ def ask(sid: str, body: Question, request: Request):
     facts = facts_for(state)
     try:
         result = agent.answer_question(facts, body.text, state["language"])
-    except router.NoModel as error:
-        raise HTTPException(503, f"No language model is available right now ({error}).")
+    except router.NoModel:
+        result = {"sentences": [{"text": i18n.BUSY[state["language"]], "cites": []}], "dropped": [], "grounding_rate": None,
+                  "model": {"provider": "rules", "model": "none", "seconds": 0}}
     state.setdefault("qa", []).append({"q": body.text, "a": result, "at": now()})
     if safety["level"] != "none" and set(redflags.detect(body.text)) - set(state["acute"]):
         state["texts"].append(body.text)
@@ -498,11 +503,13 @@ def record(sid, state):
            "safety": redflags.evaluate(set(state["acute"]), values, state["texts"])["level"],
            "values": {k: values[k] for k in RECORD_KEYS if k in values},
            "findings": [f for f in guidelines.interpret(values, values.get("male")) if f.get("level") != "normal"][:4],
-           "screening": []}
-    if "age" in values and "male" in values:
-        result = risk.assess(values)
+           "screening": [], "care": None}
+    result = risk.assess(values)
+    if result.get("ready"):
         out["screening"] = [{"condition": c["condition"], "status": c["status"], "probability": c["probability"]}
                             for c in result.get("conditions", [])]
+    safety = redflags.evaluate(set(state["acute"]), values, state["texts"])
+    out["care"] = care.recommend(safety, guidelines.interpret(values, values.get("male")), result)["level"]
     return out
 
 

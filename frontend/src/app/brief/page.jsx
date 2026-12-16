@@ -8,6 +8,7 @@ import { useLang } from "@/lib/strings";
 import Safety from "@/components/cliniq/Safety";
 import Findings from "@/components/cliniq/Findings";
 import RiskTable from "@/components/cliniq/RiskTable";
+import CareCard from "@/components/cliniq/CareCard";
 import Grounded from "@/components/cliniq/Grounded";
 import StatePanel from "@/components/cliniq/StatePanel";
 
@@ -66,7 +67,8 @@ function BriefInner() {
           <p className="rounded-lg bg-muted p-3 text-sm text-muted-foreground">No AI-written brief was generated. The structured data below comes straight from the engine.</p>
         )}
         <Findings findings={view.findings} guidelines={meta?.guidelines} />
-        <RiskTable assessment={view.assessment} />
+        <CareCard care={view.care} />
+        <RiskTable assessment={view.assessment} detailed />
         <section className="space-y-3 panel p-5 print:hidden">
           <h3 className="font-semibold">Clinician notes</h3>
           {view.notes.map((n, i) => (

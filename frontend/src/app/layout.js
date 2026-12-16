@@ -1,4 +1,5 @@
 import "@fontsource-variable/plus-jakarta-sans";
+import "@fontsource-variable/fraunces/full.css";
 import "./globals.css";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { LanguageProvider } from "@/lib/strings";

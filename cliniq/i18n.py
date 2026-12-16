@@ -73,3 +73,10 @@ def question(key, english, language):
 
 def acute_label(key, english, language):
     return ACUTE.get(key, {}).get(language) or english
+
+
+BUSY = {
+    "en": "I can't answer that right now. Please try again in a minute. Your results and next step above are still valid.",
+    "hi": "मैं अभी इसका जवाब नहीं दे पा रही। एक मिनट बाद फिर पूछें। ऊपर दिए नतीजे और अगला कदम सही हैं।",
+    "mr": "मी आत्ता याचे उत्तर देऊ शकत नाही. एका मिनिटाने पुन्हा विचारा. वरील निकाल आणि पुढचे पाऊल योग्य आहेत.",
+}

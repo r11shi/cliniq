@@ -170,3 +170,19 @@ def patient_summary(facts, language):
 
 def doctor_brief(facts):
     return _grounded("brief", BRIEF, facts, max_tokens=1600)
+
+
+def facts_fallback(facts, sections=False):
+    """When every language model is unavailable: restate the key facts directly, each citing itself.
+
+    Nothing is generated, so the result is grounded by construction. The user still gets an answer.
+    """
+    keep = [f for f in facts if f["kind"] in ("safety", "guideline")]
+    keep += [f for f in facts if f["kind"] == "model" and "status flagged" in f["text"]]
+    if not keep:
+        keep = [f for f in facts if f["kind"] in ("measurement", "model")][:4]
+    section = {"safety": "assessment", "guideline": "objective", "model": "assessment", "measurement": "objective"}
+    sentences = [{"text": f["text"], "cites": [f["id"]], **({"section": section.get(f["kind"], "objective")} if sections else {})}
+                 for f in keep[:8]]
+    return {"sentences": sentences, "dropped": [], "grounding_rate": 1.0 if sentences else None,
+            "model": {"provider": "rules", "model": "fact list (no AI available)", "seconds": 0}}

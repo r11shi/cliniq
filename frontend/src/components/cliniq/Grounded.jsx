@@ -39,10 +39,6 @@ export default function Grounded({ result, sections = false }) {
           </ul>
         </div>
       ))}
-      <p className="text-[11px] text-muted-foreground">
-        Written by {result.model?.provider} ({result.model?.model}) in {result.model?.seconds}s, then verified: {result.sentences.length} sentence(s) kept, {result.dropped.length} removed
-        {result.dropped.length ? ` (${[...new Set(result.dropped.map((d) => d.reason))].join(", ")})` : ""}.
-      </p>
     </div>
   );
 }

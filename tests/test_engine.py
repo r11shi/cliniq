@@ -61,8 +61,40 @@ def test_api_flow_without_llm(monkeypatch):
     v = c.post(f"/api/sessions/{sid}/profile", json={"age": 61, "male": True}).json()
     assert v["questions"] and v["questions"][0]["text"] != v["questions"][0]["question"]  # Marathi wording
     v = c.post(f"/api/sessions/{sid}/message", json={"text": "तोंड वाकडे झाले आहे"}).json()
-    assert v["safety"]["level"] == "emergency" and v["note"]
-    assert c.post(f"/api/sessions/{sid}/summary").status_code == 503
+    assert v["safety"]["level"] == "emergency" and v["understood"] is not None
+    assert c.post(f"/api/sessions/{sid}/summary").json()["summary"]["model"]["provider"] == "rules"
     token = c.post(f"/api/sessions/{sid}/share").json()["token"]
     shared = c.get(f"/api/shared/{token}").json()
     assert shared["id"] is None and shared["safety"]["level"] == "emergency"
+
+
+def test_care_recommendation():
+    from cliniq import care
+    none = {"level": "none", "flags": []}
+    assert care.recommend({"level": "emergency", "flags": []}, [], {})["level"] == "emergency"
+    r = care.recommend(none, [{"feature": "hba1c", "level": "high"}], {"ready": True, "conditions": [{"condition": "heart_disease", "status": "flagged"}]})
+    assert r["level"] == "soon" and r["specialists"] == ["diabetologist", "cardiologist"]
+    assert care.recommend(none, [{"feature": "total_chol", "level": "borderline"}], {})["level"] == "recheck"
+    assert care.recommend(none, [], {"ready": True, "conditions": []}) == {"level": "routine", "specialists": ["physician"], "reasons": []}
+
+
+def test_no_ai_still_answers(monkeypatch):
+    """With every language model down, message/summary/ask/brief still reply (parser and fact fallbacks)."""
+    import os, tempfile
+    os.environ.setdefault("SQLITE_PATH", os.path.join(tempfile.mkdtemp(), "f.sqlite"))
+    from fastapi.testclient import TestClient
+    from cliniq import main
+    from cliniq.llm import router
+
+    def down(*a, **k):
+        raise router.NoModel("down")
+    monkeypatch.setattr(router, "chat", down)
+    c = TestClient(main.app)
+    sid = c.post("/api/sessions", json={}).json()["id"]
+    r = c.post(f"/api/sessions/{sid}/message", json={"text": "HbA1c 7.4 %"}).json()
+    assert r["understood"]["values"].get("hba1c") == 7.4 and r["note"] is None
+    c.post(f"/api/sessions/{sid}/profile", json={"age": 50, "male": True})
+    s = c.post(f"/api/sessions/{sid}/summary").json()["summary"]
+    assert s["sentences"] and s["model"]["provider"] == "rules"
+    assert c.post(f"/api/sessions/{sid}/ask", json={"text": "why?"}).status_code == 200
+    assert c.post(f"/api/sessions/{sid}/brief").status_code == 200

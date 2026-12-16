@@ -199,6 +199,68 @@ const EXTRA = {
 };
 for (const l of Object.keys(EXTRA)) Object.assign(STRINGS[l], EXTRA[l]);
 
+// Short, minimal copy (v3) and the care recommendation. Merged last, so it wins.
+const SHORT = {
+  en: {
+    hello: "Hi, I'm Asha", helloSub: "Share a report or tell me how you feel.",
+    s1: "What does HbA1c 7.2 mean?", s2: "I get breathless on stairs", s3: "My BP is 150/95", s4: "Upload my report",
+    needProfile: "First, a few basics.", emergencyCheck: "Any of these right now?", reportAsk: "Got a recent blood report?",
+    upload: "Upload", noReport: "Skip", confirmValues: "I read these. Look right?", useValues: "Yes, correct",
+    noValuesFound: "Couldn't read values. Type them instead.", resultsIntro: "Your results", explainTitle: "In simple words",
+    askMore: "Ask me anything about this.", makeBrief: "Doctor summary", shareDoctor: "Share", shareText: "Show this QR to your doctor.",
+    placeholder: "Message Asha…", findings: "Your report", estimates: "Risk screening", flagged: "See doctor", notFlagged: "Low", uncertain: "Unclear",
+    aiOffline: "I'm a bit busy. Keep going with the buttons.", reading: "Reading your report…", explaining: "Writing it simply…",
+    nextStep: "Next step", findNearby: "Find nearby", callAmbulance: "Call 108",
+    care_emergency: "Go to a hospital now", careSub_emergency: "Call 112 or 108 for an ambulance.",
+    care_urgent: "See a doctor today", careSub_urgent: "Don't wait for an appointment.",
+    care_soon: "Book a doctor visit", careSub_soon: "Within the next 1–2 weeks.",
+    care_recheck: "Recheck in 3–6 months", careSub_recheck: "Some values are borderline.",
+    care_routine: "You're on track", careSub_routine: "A yearly check-up is enough.",
+    spec_physician: "General physician", spec_diabetologist: "Diabetologist", spec_cardiologist: "Cardiologist", spec_neurologist: "Neurologist",
+    spec_pulmonologist: "Chest specialist", spec_nephrologist: "Kidney specialist", spec_gastroenterologist: "Liver specialist", spec_emergency: "Emergency department",
+    disclaimer: "Screening, not a diagnosis. Emergency: 112 / 108.",
+  },
+  hi: {
+    hello: "नमस्ते, मैं आशा", helloSub: "रिपोर्ट दिखाइए या बताइए आप कैसा महसूस कर रहे हैं।",
+    s1: "HbA1c 7.2 का क्या मतलब है?", s2: "सीढ़ियां चढ़ते सांस फूलती है", s3: "मेरा BP 150/95 है", s4: "रिपोर्ट अपलोड करें",
+    needProfile: "पहले कुछ बुनियादी बातें।", emergencyCheck: "अभी इनमें से कुछ है?", reportAsk: "हाल की ब्लड रिपोर्ट है?",
+    upload: "अपलोड", noReport: "छोड़ें", confirmValues: "मैंने ये पढ़ा। सही है?", useValues: "हां, सही है",
+    noValuesFound: "मान नहीं पढ़ पाई। खुद लिखें।", resultsIntro: "आपके नतीजे", explainTitle: "आसान शब्दों में",
+    askMore: "इस बारे में कुछ भी पूछें।", makeBrief: "डॉक्टर सारांश", shareDoctor: "शेयर", shareText: "यह QR डॉक्टर को दिखाएं।",
+    placeholder: "आशा को लिखें…", findings: "आपकी रिपोर्ट", estimates: "जोखिम जांच", flagged: "डॉक्टर से मिलें", notFlagged: "कम", uncertain: "स्पष्ट नहीं",
+    aiOffline: "मैं अभी व्यस्त हूं। बटनों से आगे बढ़ें।", reading: "रिपोर्ट पढ़ रही हूं…", explaining: "आसान शब्दों में लिख रही हूं…",
+    nextStep: "अगला कदम", findNearby: "पास में खोजें", callAmbulance: "108 पर कॉल",
+    care_emergency: "अभी अस्पताल जाएं", careSub_emergency: "एम्बुलेंस के लिए 112 या 108 पर कॉल करें।",
+    care_urgent: "आज ही डॉक्टर से मिलें", careSub_urgent: "अपॉइंटमेंट का इंतज़ार न करें।",
+    care_soon: "डॉक्टर से मिलने का समय लें", careSub_soon: "अगले 1–2 हफ़्तों में।",
+    care_recheck: "3–6 महीने में दोबारा जांच", careSub_recheck: "कुछ मान सीमा पर हैं।",
+    care_routine: "सब ठीक है", careSub_routine: "साल में एक जांच काफ़ी है।",
+    spec_physician: "जनरल फ़िज़िशियन", spec_diabetologist: "डायबिटीज़ विशेषज्ञ", spec_cardiologist: "हृदय रोग विशेषज्ञ", spec_neurologist: "न्यूरोलॉजिस्ट",
+    spec_pulmonologist: "छाती रोग विशेषज्ञ", spec_nephrologist: "किडनी विशेषज्ञ", spec_gastroenterologist: "लिवर विशेषज्ञ", spec_emergency: "इमरजेंसी विभाग",
+    disclaimer: "यह जांच है, निदान नहीं। आपातकाल: 112 / 108.",
+  },
+  mr: {
+    hello: "नमस्कार, मी आशा", helloSub: "रिपोर्ट द्या किंवा तुम्हाला कसं वाटतंय ते सांगा.",
+    s1: "HbA1c 7.2 म्हणजे काय?", s2: "जिना चढताना धाप लागते", s3: "माझा BP 150/95 आहे", s4: "रिपोर्ट अपलोड करा",
+    needProfile: "आधी थोडी मूलभूत माहिती.", emergencyCheck: "आत्ता यापैकी काही आहे का?", reportAsk: "अलीकडचा रक्त तपासणी रिपोर्ट आहे?",
+    upload: "अपलोड", noReport: "वगळा", confirmValues: "मी हे वाचले. बरोबर आहे?", useValues: "हो, बरोबर",
+    noValuesFound: "मूल्ये वाचता आली नाहीत. स्वतः लिहा.", resultsIntro: "तुमचे निकाल", explainTitle: "सोप्या शब्दांत",
+    askMore: "याबद्दल काहीही विचारा.", makeBrief: "डॉक्टर सारांश", shareDoctor: "शेअर", shareText: "हा QR डॉक्टरांना दाखवा.",
+    placeholder: "आशाला लिहा…", findings: "तुमचा रिपोर्ट", estimates: "धोका तपासणी", flagged: "डॉक्टरांना भेटा", notFlagged: "कमी", uncertain: "अस्पष्ट",
+    aiOffline: "मी सध्या व्यस्त आहे. बटणांनी पुढे जा.", reading: "रिपोर्ट वाचत आहे…", explaining: "सोप्या शब्दांत लिहित आहे…",
+    nextStep: "पुढचे पाऊल", findNearby: "जवळपास शोधा", callAmbulance: "108 वर कॉल",
+    care_emergency: "आत्ताच रुग्णालयात जा", careSub_emergency: "रुग्णवाहिकेसाठी 112 किंवा 108 वर कॉल करा.",
+    care_urgent: "आजच डॉक्टरांना भेटा", careSub_urgent: "अपॉइंटमेंटची वाट पाहू नका.",
+    care_soon: "डॉक्टरांची भेट ठरवा", careSub_soon: "पुढील 1–2 आठवड्यांत.",
+    care_recheck: "3–6 महिन्यांत पुन्हा तपासणी", careSub_recheck: "काही मूल्ये सीमारेषेवर आहेत.",
+    care_routine: "सर्व ठीक आहे", careSub_routine: "वर्षातून एक तपासणी पुरेशी आहे.",
+    spec_physician: "जनरल फिजिशियन", spec_diabetologist: "मधुमेह तज्ज्ञ", spec_cardiologist: "हृदयरोग तज्ज्ञ", spec_neurologist: "न्यूरोलॉजिस्ट",
+    spec_pulmonologist: "छाती विकार तज्ज्ञ", spec_nephrologist: "किडनी तज्ज्ञ", spec_gastroenterologist: "यकृत तज्ज्ञ", spec_emergency: "आपत्कालीन विभाग",
+    disclaimer: "ही तपासणी आहे, निदान नाही. आपत्कालीन: 112 / 108.",
+  },
+};
+for (const l of Object.keys(SHORT)) Object.assign(STRINGS[l], SHORT[l]);
+
 const Ctx = createContext({ lang: "en", setLang: () => {}, t: (k) => k });
 
 export function LanguageProvider({ children }) {
