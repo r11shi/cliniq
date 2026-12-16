@@ -85,7 +85,7 @@ The clinician research panel can calculate the four-feature logistic estimate wh
 | Reported diabetes or prediabetes | .7606 | .3260 | .1076 |
 | Reported prior stroke | .7275 | .0875 | .0374 |
 
-**MedGemma 2.** Run `python benchmark.py 100 --dataset medmcqa` and `python benchmark.py 100 --dataset medqa` in the model environment. Both use seeded real split samples, strict answer-letter scoring, Wilson confidence intervals, invalid counts, per-question timing and model revision. Use zero for the full split. Google reports 63.8% MedMCQA accuracy for E4B using its published setup. ClinIQ model inference is unverified because Google gates checkpoint access. [Google model card](https://developers.google.com/health-ai-developer-foundations/medgemma/model-card)
+**MedGemma 2.** Run `python benchmark.py 100 --dataset medmcqa` and `python benchmark.py 100 --dataset medqa` in the model environment. Both use seeded real split samples and report the decoding method, Wilson confidence intervals, invalid counts, per-question timing and model revision. Use zero for the full split. Google reports 63.8% MedMCQA accuracy for E4B using its published setup. ClinIQ's local CPU pilot used the Q4_K_M GGUF build. See the [December 16 evaluation](evaluation/2026-12-16/) for actual sample scores and the live workflow results. [Google model card](https://developers.google.com/health-ai-developer-foundations/medgemma/model-card)
 
 A separate application evaluation needs de-identified check-in sequences reviewed by clinicians. Compare the deterministic brief with the MedGemma agenda for missed evidence, wrong source, negation, usefulness and latency by language. Evidence matching is testable automatically. The clinician usefulness judgement needs human review.
 

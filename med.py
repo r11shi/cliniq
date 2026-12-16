@@ -62,7 +62,7 @@ def chat_plan(data):
     return parse_json(generate(prompt+json.dumps(data,ensure_ascii=False),100))
 
 
-def answer_exam_batch(items, choice_letters=False):
+def answer_exam_batch(items, choice_letters=False, parse_leading_choice=False):
     """Use the exact same prompt on local GPUs and the Space."""
     import time
     if not 1<=len(items)<=8:
@@ -88,6 +88,10 @@ def answer_exam_batch(items, choice_letters=False):
         if choice_letters:
             from llama_backend import generate_local
             answer=generate_local(prompt,2,choice_letters=True)
+        elif parse_leading_choice:
+            prompt=("Choose the single best answer to this medical exam question. Begin with 'Answer: ' "
+                    "followed by the option letter A, B, C or D.\n"+question+"\n"+options)
+            answer=generate(prompt,12)
         else:
             answer=generate(prompt,8)
         rows.append(dict(answer=answer,seconds=round(time.monotonic()-started,3)))

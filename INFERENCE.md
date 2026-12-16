@@ -45,7 +45,7 @@ python eval_chat.py --runner rules --output buddy-rules-results.json
 python eval_chat.py --runner local --output buddy-medgemma-results.json
 ```
 
-For a small multiple-choice pilot on the local llama.cpp backend, use `python benchmark.py 30 --dataset medmcqa --constrained-choice --progress` and the same command with `medqa`. The grammar limits generation to a single A–D answer. This measures forced-choice accuracy. The unconstrained command measures exact-letter response compliance as part of accuracy.
+For a small multiple-choice pilot on the local llama.cpp backend, use `python benchmark.py 30 --dataset medmcqa --constrained-choice --progress` and the same command with `medqa`. The grammar limits generation to a single A–D answer. This measures forced-choice accuracy. The default unconstrained command measures exact-letter response compliance as part of accuracy. Use `--parse-leading-choice` for an unconstrained decoder and a grader that accepts a clearly marked leading answer, including `Answer: B` and `The correct answer is **B**.`
 
 From a machine with Space secrets configured, use `--space` on both benchmark commands and `--runner space` on the final workflow command. Install `requirements-app.txt` plus `datasets` on the evaluation machine. The GPU weights stay in the worker. Use a small sample initially to measure quota and latency. Zero requests a full dataset. The benchmark writes split, dataset fingerprint, sample size, model commit, invalid answers, latency, accuracy and a Wilson interval. It returns a failure status for interrupted runs and records the scored coverage. Compare provider metrics separately if their prompting and scoring setup differs.
 

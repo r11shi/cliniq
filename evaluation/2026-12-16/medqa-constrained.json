@@ -1,0 +1,203 @@
+{
+  "dataset": "GBaker/MedQA-USMLE-4-options",
+  "split": "test",
+  "fingerprint": "020605d6719300c0",
+  "seed": 42,
+  "model": "google/medgemma-2-E4B-it",
+  "model_commit": "4f44cb925ca052cb7152d759c0edfcfea68a6116",
+  "runtime": "llama.cpp b13359, GGUF Q4_K_M",
+  "decoding": "choice A–D grammar",
+  "requested": 30,
+  "scored": 30,
+  "complete": true,
+  "failure": null,
+  "accuracy": 0.4,
+  "wilson_95": [
+    0.24590394326083403,
+    0.5767994750172616
+  ],
+  "invalid": 0,
+  "total_seconds": 159.268,
+  "results": [
+    {
+      "id": "990",
+      "prediction": 0,
+      "gold": 3,
+      "seconds": 6.467
+    },
+    {
+      "id": "202",
+      "prediction": 1,
+      "gold": 2,
+      "seconds": 4.913
+    },
+    {
+      "id": "1258",
+      "prediction": 0,
+      "gold": 0,
+      "seconds": 6.689
+    },
+    {
+      "id": "277",
+      "prediction": 0,
+      "gold": 3,
+      "seconds": 4.602
+    },
+    {
+      "id": "427",
+      "prediction": 0,
+      "gold": 1,
+      "seconds": 4.654
+    },
+    {
+      "id": "15",
+      "prediction": 0,
+      "gold": 1,
+      "seconds": 4.888
+    },
+    {
+      "id": "1202",
+      "prediction": 0,
+      "gold": 0,
+      "seconds": 4.902
+    },
+    {
+      "id": "1027",
+      "prediction": 0,
+      "gold": 1,
+      "seconds": 4.438
+    },
+    {
+      "id": "827",
+      "prediction": 0,
+      "gold": 0,
+      "seconds": 4.846
+    },
+    {
+      "id": "503",
+      "prediction": 0,
+      "gold": 1,
+      "seconds": 3.832
+    },
+    {
+      "id": "325",
+      "prediction": 0,
+      "gold": 1,
+      "seconds": 5.317
+    },
+    {
+      "id": "681",
+      "prediction": 0,
+      "gold": 1,
+      "seconds": 6.039
+    },
+    {
+      "id": "932",
+      "prediction": 0,
+      "gold": 3,
+      "seconds": 4.929
+    },
+    {
+      "id": "387",
+      "prediction": 0,
+      "gold": 1,
+      "seconds": 5.621
+    },
+    {
+      "id": "235",
+      "prediction": 0,
+      "gold": 0,
+      "seconds": 4.5
+    },
+    {
+      "id": "66",
+      "prediction": 0,
+      "gold": 2,
+      "seconds": 5.276
+    },
+    {
+      "id": "347",
+      "prediction": 0,
+      "gold": 0,
+      "seconds": 9.611
+    },
+    {
+      "id": "442",
+      "prediction": 2,
+      "gold": 2,
+      "seconds": 4.681
+    },
+    {
+      "id": "1121",
+      "prediction": 0,
+      "gold": 0,
+      "seconds": 5.517
+    },
+    {
+      "id": "376",
+      "prediction": 0,
+      "gold": 3,
+      "seconds": 6.0
+    },
+    {
+      "id": "35",
+      "prediction": 0,
+      "gold": 0,
+      "seconds": 4.551
+    },
+    {
+      "id": "332",
+      "prediction": 0,
+      "gold": 3,
+      "seconds": 4.809
+    },
+    {
+      "id": "400",
+      "prediction": 0,
+      "gold": 1,
+      "seconds": 6.087
+    },
+    {
+      "id": "1145",
+      "prediction": 0,
+      "gold": 0,
+      "seconds": 6.367
+    },
+    {
+      "id": "975",
+      "prediction": 0,
+      "gold": 2,
+      "seconds": 5.064
+    },
+    {
+      "id": "950",
+      "prediction": 0,
+      "gold": 0,
+      "seconds": 3.541
+    },
+    {
+      "id": "825",
+      "prediction": 0,
+      "gold": 2,
+      "seconds": 6.203
+    },
+    {
+      "id": "1030",
+      "prediction": 0,
+      "gold": 0,
+      "seconds": 5.997
+    },
+    {
+      "id": "845",
+      "prediction": 0,
+      "gold": 0,
+      "seconds": 3.691
+    },
+    {
+      "id": "802",
+      "prediction": 0,
+      "gold": 3,
+      "seconds": 5.237
+    }
+  ]
+}

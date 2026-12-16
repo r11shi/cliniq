@@ -17,7 +17,7 @@ load()
 @spaces.GPU(duration=60)
 def infer(data):
     if data.get("mode")=="benchmark":
-        return answer_exam_batch(data["items"])
+        return answer_exam_batch(data["items"],parse_leading_choice=data.get("parse_leading_choice") is True)
     if data.get("mode")=="chat_plan":
         return chat_plan(data["data"])
     return agenda(data)
