@@ -1,0 +1,4 @@
+-r requirements-med.txt
+spaces
+gradio>=6,<7
+pydantic>=2,<3

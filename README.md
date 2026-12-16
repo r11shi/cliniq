@@ -1,44 +1,100 @@
-# ClinIQ · Adaptive visit preparation
+# ClinIQ · Longitudinal follow-up
 
-[Deploy to Render](https://render.com/deploy?repo=https://github.com/r11shi/cliniq) · [Open MedGemma GPU notebook](https://colab.research.google.com/github/r11shi/cliniq/blob/main/MedGemma.ipynb)
+ClinIQ gives people with established heart failure, hypertension, diabetes, or a prior stroke a place to record check-ins between visits. Patients share their timeline with an invited clinician. The clinician can compare dated measurements, review the patient's account and add discussion notes visible to the patient.
 
-A student research prototype for people with established conditions preparing for follow-up. Use public or de-identified information only. No clinical validation, triage, prescriptions or treatment recommendations.
+[Deploy application to Render](https://render.com/deploy?repo=https://github.com/r11shi/cliniq) · [MedGemma evaluation notebook](https://colab.research.google.com/github/r11shi/cliniq/blob/main/MedGemma.ipynb)
 
-## Run now
+## Run and demonstrate
 
-With Python 3.12 run `python server.py` from this folder and open http://127.0.0.1:8000. No packages needed for the core app. Select any combination of heart failure, prior stroke, hypertension, diabetes and asthma. English, Marathi and Hindi prompts change by topic. Dictation depends on browser speech services, microphone permissions and locale availability. Audio may leave the device. Type for privacy. Print a visit brief without model scores.
+```bash
+python -m venv .venv
+# Activate the environment for your shell first.
+pip install -r requirements-app.txt
+python server.py
+```
 
-For heart failure only, compare previous and current measurements in the displayed units. Leave unknown values blank. Research output uses current values only. Previous measurements provide arithmetic context, never longitudinal predictions. Training bounds are not healthy reference ranges. The safety checkbox interrupts the workflow based on self-report. It cannot detect emergencies in text, assess severity or guarantee safety. See [NHS stroke](https://www.nhs.uk/conditions/stroke/symptoms/), [heart attack](https://www.nhs.uk/conditions/heart-attack/) and [India emergency services](https://112.gov.in/).
+Open http://127.0.0.1:8000. Create a patient account with a demo email and a 12-character or longer password. Save two dated check-ins for one condition. Create the clinician's invitation with `python invite.py reviewer@example.test`, then register that account in a separate browser profile using the code. Share the timeline from the patient account. The clinician can open the patient's record, view the brief and publish a discussion note. Save the next check-in and generate an agenda to see how prior evidence and feedback inform the visit. The brief and clinician review are usable when GPU inference is unavailable.
 
-## Model connection
+The interface and fixed agenda questions support English, Hindi and Marathi. Dictation uses the browser's speech recognition where available and may send audio to its provider. Typed notes remain available in every language.
 
-Browser input → evidence per topic → Gaussian Bayes updates and logistic contributions for eligible heart failure cases → constrained MedGemma agenda selection and symptom quotes → clinician review. Manual values drive both statistical models. No imputation from the LLM. No scores for the other conditions. MedGemma does not diagnose. Even exact quotes may omit context or negation. Verify against the full note.
+## Architecture decisions
 
-The core app keeps case state in page memory. Clear all before leaving. Printed files and browser services are outside that boundary. Clicking MedGemma and confirming submits both reports, selected topics, answers, notes, language and model terms to the server. No application database or body logs. Hosting providers may log metadata. Do not use identifiable data.
+```mermaid
+flowchart TD
+  P["Patient check-ins"] --> D["SQLite or Postgres"]
+  C["Clinician feedback"] --> D
+  D --> R["Scoped history retrieval"]
+  R --> B["Visit brief and dated comparisons"]
+  R --> M["MedGemma 2 agenda"]
+  M --> V["Citation validation"]
+  V --> B
+  H["Trained cohort models"] --> L["Clinician research panel"]
+```
 
-### Deployment options
+| Decision | Rationale |
+|---|---|
+| Two workspaces | Patients record what changed. Clinicians review shared records and leave feedback that carries forward to the next visit. |
+| Structured memory in the database | Retrieve the current check-in plus up to three earlier same-condition entries and recent clinician feedback. Patient control and clinical provenance matter more than storing an opaque chat transcript. |
+| Fixed clinical questions and verbatim citations | MedGemma selects which questions to raise, cites a check-in and can quote it. The API rejects unknown source IDs, unsupported actions and invented quotes. The full entry stays available to verify context. |
+| Separate outcomes and evidence | Prospective follow-up needs observed outcomes and dates. The app compares actual measurements with date and units. Research models trained on surveys see different labels, measure different things and stay in the research panel. |
+| Keep MedGemma 2 frozen | E4B is small enough to try on a shared accelerator. Fine-tuning would need consented and clinician-annotated longitudinal examples in all three languages plus a patient-disjoint evaluation split. |
+| FastAPI, SQL and separated inference | The web service carries identity, permissions and records. CPU hosting costs stay low. GPU issues affect only agenda generation. PostgreSQL supports managed persistence, and SQLite makes local development simple. |
 
-1. Render Blueprint from this repo uses render.yaml on Free. The Render account owner must confirm deployment. Free web services may sleep. The core works without weights. AI requests return 503 unless configured.
-2. For a full session use the Colab link above with GPU access, or accept the [MedGemma 2 E4B terms](https://huggingface.co/google/medgemma-2-E4B-it), install requirements-med.txt in a separate environment, run `hf auth login`, set MED_LOCAL=1 and start server.py. Weights load on first request. GPU access, memory, runtime and free capacity are unverified. No model weights in this repo.
-3. To connect Render to a separate worker, run that same local setup with WORKER_KEY set to a long random secret. Put the worker behind trusted HTTPS. Set Render MED_URL to its complete https://host/api/review and MED_KEY to the same secret. Never put credentials in client code. Keep the gateway access-controlled before enabling remote inference. One concurrent job per process, 180 second upstream timeout. Public deployment requires additional authentication, quotas, production serving, privacy review and clinical oversight. Colab is for interactive testing only.
+## Deployment
 
-### Reproduce results
+1. Create a PostgreSQL database such as Neon and copy its TLS connection string into Render's `DATABASE_URL` secret. Deploy from the Blueprint. Render generates `RECORD_KEY`. Back this key up securely. Losing it makes existing check-in bodies unreadable. Keep it stable across deployments. Use the same settings in the operator environment when issuing clinician invites.
+2. The application can run with MedGemma locally. Accept the [Google model terms](https://huggingface.co/google/medgemma-2-E4B-it), install `requirements-med.txt`, authenticate with `hf auth login`, set `MED_LOCAL=1` and start the application in an environment sized for inference. `MED_REVISION` can pin a Hugging Face commit.
+3. For an eligible Hugging Face ZeroGPU Space, use Gradio with `space_app.py` as `app_file`. Upload `space_app.py`, `med.py`, `clinical.py`, the contents of `requirements-med.txt` plus `spaces` as the Space's `requirements.txt`, and `pydantic` if the base image does not include it. Set a Space secret `HF_TOKEN` with read access to the gated model and a random `MED_KEY` at least 32 characters long. Configure Render's `MED_SPACE` with the Space ID and set `MED_KEY` to the same value. If the Space requires authentication, set `HF_TOKEN` on Render with the appropriate access. The worker checks the shared secret before requesting a GPU. The free allocation is quota-limited and requires account eligibility. Follow [current ZeroGPU hosting rules](https://huggingface.co/docs/hub/spaces-zerogpu).
+4. Use Colab for the notebook benchmark. Free Colab has variable GPU availability and restricts using its notebook runtime primarily through a web interface. [Colab FAQ](https://research.google.com/colaboratory/faq.html)
 
-Install requirements.txt then run `python train.py`. This rebuilds web/model.js including metrics and fitted parameters. Optional MySQL aggregate history via `python export_sql.py > metrics.sql` followed by `mysql -u USER -p DATABASE < metrics.sql`. No case storage.
+The deployment configurations are provided for a de-identified pilot. The hosted Render, PostgreSQL and ZeroGPU combination requires account setup and has not been smoke-tested here.
 
-[UCI Heart Failure Clinical Records](https://archive.ics.uci.edu/dataset/519/heart+failure+clinical+records), Chicco & Jurman (2020), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), via [CSV mirror](https://github.com/yvmeli/heart_failure_clinical_records/blob/main/heart_failure_clinical_records_dataset.csv). Line endings normalized. Source checksum, row count, uniqueness and completeness checked. [Related paper](https://doi.org/10.1186/s12911-020-1023-5). Our 90-day task differs from the paper.
+## Reproduce the training and evaluation
 
-299 records → 256 with ascertainable outcome, 69 deaths by day 90. Excluded 43 censored before day 90. Time and event only define labels and eligibility. Pooled out-of-fold estimates from five stratified folds, seed 42. Scaling fitted inside folds. No external test. Refit on all eligible rows for browser inference.
+Install `requirements.txt`. Run `python train.py` for the heart failure models. Run the following for the survey models.
+
+```bash
+curl --fail --location https://archive.ics.uci.edu/static/public/891/data.csv --output cdc-data.csv
+python train_survey.py cdc-data.csv
+```
+
+**Heart failure.** The [UCI cohort](https://archive.ics.uci.edu/dataset/519/heart+failure+clinical+records) contains 299 historical records. The source CSV is distributed under CC BY 4.0 and normalized for line endings. 256 records have an ascertainable 90-day outcome, with 69 deaths by day 90. Of the remainder, 43 were lost to follow-up before day 90 without a recorded event. Time and outcome determine label eligibility and are left out of the input features. Pooled out-of-fold scoring uses five stratified folds, with preprocessing inside each fold. The study assumes information in observed cases generalizes to cases censored early and has no external clinical validation.
 
 | Model | AUROC | Average precision | Brier ↓ |
 |---|---:|---:|---:|
 | Fold prevalence | .4910 | .2653 | .1969 |
-| EF + creatinine logistic | .6718 | .4352 | .1856 |
-| Add age + sodium logistic | .6984 | .5075 | .1736 |
-| Four-feature Gaussian NB | .7311 | .4879 | .1823 |
+| EF and creatinine logistic | .6718 | .4352 | .1856 |
+| Four-feature logistic | .6984 | .5075 | .1736 |
+| Gaussian Naive Bayes | .7311 | .4879 | .1823 |
 
-Bayes starts at cohort prevalence and sequentially adds class log likelihood ratios for available features in displayed order. Conditional independence and Gaussian assumptions may distort estimates. Intermediate partial-input scores have no validation. Small historical cohort, informative censoring and population shift limit generalization. Neither discrimination nor a Brier score demonstrates clinical utility.
+The clinician research panel can calculate the four-feature logistic estimate when every input falls within the observed training ranges. Logistic regression has the best Brier score here. The Bayesian fit treats features as conditionally independent and updates log odds as fields arrive in the reproducible model artifact.
 
-Run `python benchmark.py 100` in the model environment for a seeded [MedMCQA](https://huggingface.co/datasets/openlifescienceai/medmcqa) validation sample. Strict single-letter scoring, invalid responses count as errors. No MedGemma accuracy claimed. This English knowledge test cannot validate multilingual symptom extraction. Next evaluate clinician-annotated de-identified notes per language for span accuracy, negation, omissions, question relevance, latency and failure rate. Compare against the deterministic agenda before any pilot.
+**Hypertension, diabetes and stroke.** Train logistic regression and histogram gradient boosting on the [UCI CDC Diabetes Health Indicators survey](https://archive.ics.uci.edu/dataset/891/cdc%2Bdiabetes%2B). The 253,680 records use a grouped holdout with 200,352 train and 53,328 test. Identical input vectors stay together to reduce duplication leakage. The eight features omit all three target diagnoses. Labels are reported high BP, reported diabetes or prediabetes, and reported previous stroke. This US cross-sectional survey cannot establish incident risk or performance on the intended Indian patient population. The clinician panel shows aggregate study metrics for those three conditions. It provides no individual risk score.
 
-For browser regression checks install playwright, run `playwright install chromium` then `python test_app.py`. CHROME can point to an installed binary. Checks cover UI behavior and Python/browser parity, not live audio, hosted deployment or model inference.
+| Held-out target | Gradient boosting AUROC | Average precision | Brier ↓ |
+|---|---:|---:|---:|
+| Reported high blood pressure | .7639 | .6782 | .1948 |
+| Reported diabetes or prediabetes | .7606 | .3260 | .1076 |
+| Reported prior stroke | .7275 | .0875 | .0374 |
+
+**MedGemma 2.** Run `python benchmark.py 100 --dataset medmcqa` and `python benchmark.py 100 --dataset medqa` in the model environment. Both use seeded real split samples, strict answer-letter scoring, Wilson confidence intervals, invalid counts, per-question timing and model revision. Use zero for the full split. Google reports 63.8% MedMCQA accuracy for E4B using its published setup. ClinIQ model inference is unverified because Google gates checkpoint access. [Google model card](https://developers.google.com/health-ai-developer-foundations/medgemma/model-card)
+
+A separate application evaluation needs de-identified check-in sequences reviewed by clinicians. Compare the deterministic brief with the MedGemma agenda for missed evidence, wrong source, negation, usefulness and latency by language. Evidence matching is testable automatically. The clinician usefulness judgement needs human review.
+
+## Data and access model
+
+- Patient accounts control sharing and revocation. Clinician accounts require operator-issued one-time invites. The operator verifies the clinician's identity before issuing an invite.
+- The SQL database stores email, roles, session digests, sharing grants and timestamps. Check-in payloads and clinician comments are application-encrypted. Scrypt protects passwords. Sessions use HTTP-only, same-site cookies.
+- Patient deletion of a check-in cascades to its clinician notes in the live database. Backups and printouts are governed separately. The demo has no email verification, password reset, clinic SSO, comprehensive access audit or retention automation.
+- Inference runs only after explicit consent. Its bounded request includes dates, measurements, notes and feedback. The account email is left out, but identifiers typed inside notes remain part of the text. Use de-identified content with the public GPU worker. A supervised deployment with real health records needs an approved private environment, verified onboarding, incident and access policies, and clinical validation.
+- The emergency help panel provides fixed information and interrupts check-ins when users select that they need emergency help. It does not assess urgency or determine safety from text or readings. Sources [NHS stroke symptoms](https://www.nhs.uk/conditions/stroke/symptoms/), [NHS heart attack](https://www.nhs.uk/conditions/heart-attack/), [India emergency services](https://112.gov.in/).
+
+## Browser regression
+
+```bash
+pip install playwright
+playwright install chromium
+python test_app.py
+```
+
+The local test uses disposable fixtures. It checks restart persistence, account and clinician isolation, revocation, prior measurement retrieval, output validation, unavailable-model behavior and mobile layout. The fixtures are excluded from training.

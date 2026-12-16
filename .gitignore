@@ -3,3 +3,9 @@
 __pycache__/
 *.sqlite*
 *.log
+
+private/
+*.key
+
+cdc-data.csv
+*-results.json

@@ -3,9 +3,13 @@ services:
     name: cliniq
     runtime: python
     plan: free
-    buildCommand: python -m compileall server.py med.py
+    buildCommand: pip install -r requirements-app.txt
     startCommand: python server.py
-    healthCheckPath: /
+    healthCheckPath: /api/health
     envVars:
       - key: HOST
         value: 0.0.0.0
+      - key: RECORD_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false

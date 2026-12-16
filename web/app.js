@@ -1,227 +1,410 @@
-const $=s=>document.querySelector(s)
-const copy={
-en:`ClinIQ / Follow-up
-Prepare for your next visit
-For people already diagnosed with a selected condition. Research only. No diagnosis, treatment or emergency assessment. Use de-identified information.
-Heart failure · Compare reports
-What changed since your last visit?
-Dictate
-Clear all
-Dictation may send audio to your browser provider. Type for privacy. Review the transcript.
-Visit brief
-Questions for my clinician
-Prioritize with MedGemma 2
-Print or save PDF
-Research · 90-day mortality
-Experimental model output for the current column. Never use for care. Requires all four inputs within training ranges.
-Five-fold internal validation. Pair uses EF and creatinine. Lower Brier is better. No external validation.
-Previous
-Current
-Age
-Ejection fraction
-Serum creatinine
-Serum sodium
-years
-current values
-Check units or values outside study range
-Unavailable. Use the local MedGemma server.
-Send de-identified notes and measurements to the configured MedGemma server?
-Reviewing…
-MedGemma selected the first question. Verify with your clinician.
-Microphone unavailable. Type instead.
-Which measurements should I bring to the next visit?
-How does my ejection fraction compare with my last report?
-What should we review about my kidney function?
-What does my sodium result mean for my follow-up?
-Which changes in my symptoms should we discuss today?
-Allow your browser speech service to process audio?
-eligible / events / excluded
-Missing
-Log-odds contributions relative to study means
-Stop`,
-hi:`ClinIQ / फ़ॉलो-अप
-अगली मुलाकात की तैयारी
-पहले से निदान वाले लोगों के लिए। केवल शोध हेतु। निदान, इलाज या आपातकालीन जाँच के लिए नहीं। पहचान की जानकारी न दें।
-हृदय विफलता · रिपोर्ट की तुलना
-पिछली मुलाकात से क्या बदला?
-बोलें
-सब हटाएँ
-ब्राउज़र सेवा को आवाज़ भेजी जा सकती है। गोपनीयता के लिए टाइप करें। लिखे शब्द जाँचें।
-मुलाकात का सार
-डॉक्टर से सवाल
-MedGemma 2 से प्राथमिकता चुनें
-प्रिंट या PDF सहेजें
-शोध · 90 दिन में मृत्यु
-वर्तमान आँकड़ों पर प्रयोगात्मक परिणाम। इलाज के लिए उपयोग न करें। चारों मान प्रशिक्षण सीमा में चाहिए।
-पाँच भागों में आंतरिक परीक्षण। Pair में EF और क्रिएटिनिन हैं। कम Brier बेहतर है। बाहरी परीक्षण नहीं हुआ।
-पिछला
-वर्तमान
-उम्र
-इजेक्शन फ्रैक्शन
-सीरम क्रिएटिनिन
-सीरम सोडियम
-वर्ष
-वर्तमान मान
-इकाई और अध्ययन सीमा जाँचें
-उपलब्ध नहीं। स्थानीय MedGemma सर्वर चलाएँ।
-पहचान रहित नोट और मान MedGemma सर्वर को भेजें?
-समीक्षा जारी है…
-पहला सवाल MedGemma ने चुना। डॉक्टर से जाँचें।
-माइक उपलब्ध नहीं। टाइप करें।
-अगली बार कौन सी रिपोर्ट लाऊँ?
-पिछली रिपोर्ट से मेरे EF में क्या बदलाव है?
-गुर्दे की कार्यक्षमता पर क्या चर्चा करें?
-सोडियम की रिपोर्ट का मेरे फ़ॉलो-अप पर क्या असर है?
-लक्षणों में कौन से बदलाव पर आज बात करें?
-ब्राउज़र सेवा को आवाज़ संसाधित करने दें?
-पात्र / मृत्यु / बाहर रखे गए
-उपलब्ध नहीं
-अध्ययन औसत से लॉग-ऑड्स में योगदान
-रोकें`,
-mr:`ClinIQ / पुढील भेट
-पुढील भेटीची तयारी
-आधीच निदान झालेल्यांसाठी. फक्त संशोधनासाठी. निदान, उपचार किंवा आपत्कालीन तपासणीसाठी नाही. ओळख पटवणारी माहिती देऊ नका.
-हृदय निकामी होणे · अहवालांची तुलना
-मागील भेटीपासून काय बदलले?
-बोला
-सर्व पुसा
-ब्राउझर सेवेला आवाज पाठवला जाऊ शकतो. गोपनीयतेसाठी टाइप करा. मजकूर तपासा.
-भेटीचा सारांश
-डॉक्टरांना प्रश्न
-MedGemma 2 ने प्राधान्य ठरवा
-प्रिंट किंवा PDF जतन करा
-संशोधन · ९० दिवसांतील मृत्यू
-सध्याच्या मूल्यांवरील प्रायोगिक निकाल. उपचारांसाठी वापरू नका. चारही मूल्ये प्रशिक्षण मर्यादेत हवीत.
-पाच भागांत अंतर्गत चाचणी. Pair मध्ये EF आणि क्रिएटिनिन आहेत. कमी Brier चांगला. बाह्य चाचणी झालेली नाही.
-मागील
-सध्याचे
-वय
-इजेक्शन फ्रॅक्शन
-सीरम क्रिएटिनिन
-सीरम सोडियम
-वर्षे
-सध्याची मूल्ये
-एकक व अभ्यासातील मर्यादा तपासा
-उपलब्ध नाही. स्थानिक MedGemma सर्व्हर चालवा.
-ओळख नसलेल्या नोंदी आणि मूल्ये MedGemma सर्व्हरला पाठवायची?
-तपासत आहे…
-पहिला प्रश्न MedGemma ने निवडला. डॉक्टरांकडून तपासून घ्या.
-माइक उपलब्ध नाही. टाइप करा.
-पुढच्या वेळी कोणते अहवाल आणू?
-मागील अहवालापासून माझ्या EF मध्ये काय बदल झाला?
-मूत्रपिंडाच्या कार्याबद्दल काय चर्चा करावी?
-सोडियमच्या निकालाचा पुढील भेटीसाठी काय अर्थ आहे?
-लक्षणांतील कोणत्या बदलांवर आज बोलावे?
-ब्राउझर सेवेला आवाज प्रक्रिया करू द्यायची?
-पात्र / मृत्यू / वगळलेले
-उपलब्ध नाही
-अभ्यासाच्या सरासरीपासून लॉग-ऑड्समधील योगदान
-थांबा`
+const $ = selector => document.querySelector(selector);
+const topics = {
+  heart: ["age", "ef", "creatinine", "sodium"],
+  stroke: [],
+  bp: ["systolic", "diastolic"],
+  diabetes: ["a1c", "glucose"],
+};
+const state = { user: null, signup: false, rows: [], selected: "", patient: "", agenda: null };
+let speech;
+
+function t(key) {
+  return translations[key]?.[$("#language").selectedIndex] ?? key;
 }
-let t,revision=0,payload,rec
-const units=['','%','mg/dL','mmol/L']
-const inputs=Array.from({length:8},()=>{
- const e=document.createElement('input')
- e.type='number';e.step='any';e.min=0;e.placeholder='—';e.oninput=render
- return e
-})
-function line(parent,value,tag='div'){
- const el=document.createElement(tag);el.textContent=value;parent.append(el);return el
+
+function node(tag, content, parent, className) {
+  const element = document.createElement(tag);
+  element.textContent = content;
+  if (className) element.className = className;
+  parent?.append(element);
+  return element;
 }
-function translate(){
- const lang=$('#lang').value
- document.documentElement.lang=lang
- t=copy[lang].split('\n'); units[0]=t[21]
- document.querySelectorAll('[data-i]').forEach(e=>e.textContent=t[e.dataset.i])
- const grid=$('#matrix');grid.replaceChildren()
- const head=line(grid,'');head.className='row'
- for(const label of ['',t[15],t[16]])line(head,label)
- study.fields.forEach((_,i)=>{
-  const row=line(grid,'');row.className='row'
-  line(line(row,t[17+i]),units[i],'span')
-  for(let j=0;j<2;j++){
-   const input=inputs[2*i+j];input.setAttribute('aria-label',t[15+j]+' '+t[17+i]+' '+units[i]);row.append(input)
+
+function button(label, parent, action, className) {
+  const element = node("button", label, parent, className);
+  element.type = "button";
+  element.onclick = () => run(action, element);
+  return element;
+}
+
+function status(text = "") {
+  $("#status").textContent = text;
+  $("#status").hidden = !text;
+}
+
+async function run(action, control) {
+  if (control) control.disabled = true;
+  status();
+  try {
+    await action();
+  } catch (error) {
+    status(error.message || t("networkError"));
+  } finally {
+    if (control) control.disabled = false;
   }
- })
- $('#cohort').textContent=t[35]+' · '+[study.n,study.events,study.excluded].join(' / ')
- intake();render()
 }
-function evaluate(x){
- if(x.some((v,i)=>v===null||v<study.bounds[i][0]||v>study.bounds[i][1]))return null
- const terms=x.map((v,i)=>(v-study.mean[i])/study.sd[i]*study.coef[i])
- return {terms,p:1/(1+Math.exp(-terms.reduce((a,b)=>a+b,study.intercept)))}
+
+async function api(path, body) {
+  const options = body === undefined ? {} : {
+    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
+  };
+  const response = await fetch("/api/" + path, options);
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw Error(typeof data.detail === "string" ? data.detail : t("networkError"));
+  return data;
 }
-function questions(ids){
- $('#questions').replaceChildren()
- ids.forEach(i=>line($('#questions'),i<5?t[29+i]:extra[$('#lang').selectedIndex][i-5],'li'))
+
+function syncLabels() {
+  document.documentElement.lang = $("#language").value;
+  for (const el of document.querySelectorAll("[data-copy]")) el.textContent = t(el.dataset.copy);
+  $("#auth-submit").textContent = t(state.signup ? "signup" : "login");
+  $("#title").textContent = t(state.user?.role ?? "patient");
+  $("#identity").textContent = state.user?.email ?? "";
+  for (const option of $("#topic").options) option.textContent = t(option.value);
+  for (const label of document.querySelectorAll("[data-field]")) label.textContent = t(label.dataset.field);
+  if (state.user) renderTimeline();
 }
-function render(){
- revision++;$('#status').textContent=''
- safetyCheck()
- const vals=inputs.map(e=>e.value===''?null:Number(e.value))
- const heart=topics.has(0);for(const el of document.querySelectorAll('#matrix,section>h2[data-i="3"],hr,details,#summary,#progress,progress'))el.hidden=!heart
- const current=vals.filter((_,i)=>i%2),previous=vals.filter((_,i)=>!(i%2))
- const n=current.filter(v=>v!==null).length
- $('#progress').textContent=n+' / 4 '+t[22];$('progress').value=n
- $('#summary').replaceChildren()
- current.forEach((v,i)=>{
-  const a=previous[i],delta=a===null||v===null?'':' ('+(v>a?'+':'')+Number((v-a).toFixed(3))+')'
-  line($('#summary'),t[17+i]+' · '+(a===null?'':a+' → ')+(v===null?t[36]:v+' '+units[i])+delta)
- })
- const note=$('#note').value.trim()
- $('#story').textContent=note
- if(!heart){current.fill(null);previous.fill(null)}
- const result=evaluate(current)
- $("#posterior").textContent="Bayes · "+bayes(current).map(([i,p])=>t[17+i]+" "+(100*p).toFixed(1)+"%").join(" → ")
- $('#score').textContent=result?(100*result.p).toFixed(1)+'%':n<4?t[36]:t[23]
- $('#why').replaceChildren()
- if(result){
-  line($('#why'),t[37]);result.terms.forEach((v,i)=>line($('#why'),t[17+i]+' '+v.toFixed(3)))
- }else study.bounds.forEach(([lo,hi],i)=>line($('#why'),t[17+i]+' · '+lo+'–'+hi+' '+units[i]))
- const ids=[1,2,3].sort((a,b)=>result?Math.abs(result.terms[b])-Math.abs(result.terms[a]):0)
- if(!result)ids.unshift(0)
- if(!heart)ids.length=0
- for(const i of topics)if(i)ids.unshift(i+4)
- if(note||!ids.length)ids.unshift(4)
- questions(ids)
- payload={history:$("#answers").textContent,current,previous,note,ids,language:$('#lang').value,terms:result?.terms??null}
+
+function showAuth() {
+  $("#auth").hidden = false;
+  $("#workspace").hidden = true;
+  $("#logout").hidden = true;
+  $("#auth-form").reset();
 }
-$('#ai').onclick=async()=>{
- if(!confirm(t[25]))return
- const rev=revision
- $('#status').textContent=t[26];$('#ai').disabled=true
- try{
-  const r=await fetch('/api/review',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)})
-  if(!r.ok)throw Error()
-  const {id,quotes}=await r.json()
-  if(rev!==revision)return
-  if(!payload.ids.includes(id))throw Error()
-  questions([id,...payload.ids.filter(x=>x!==id)])
-  $('#status').textContent=t[27]+' '+quotes.filter(q=>payload.note.includes(q)).map(q=>'«'+q+'»').join(' ')
- }catch{if(rev===revision)$('#status').textContent=t[24]}
- finally{$('#ai').disabled=false}
+
+function setSignup(signup) {
+  state.signup = signup;
+  $("#sign-in").setAttribute("aria-pressed", !signup);
+  $("#sign-up").setAttribute("aria-pressed", signup);
+  $("#invite").hidden = !signup;
+  $("#auth-form").elements.password.autocomplete = signup ? "new-password" : "current-password";
+  syncLabels();
 }
-function cancel(){const old=rec;rec=null;old?.abort();$('#voice').textContent=t[5]}
-$('#voice').onclick=()=>{
- if(rec){rec.stop();return}
- const Speech=window.SpeechRecognition||window.webkitSpeechRecognition
- if(!Speech){$('#status').textContent=t[28];return}
- if(!confirm(t[34]))return
- const active=rec=new Speech();active.lang=$('#lang').value+'-IN'
- active.onresult=e=>{
-  if(rec!==active)return
-  $('#note').value=($('#note').value+' '+e.results[0][0].transcript).trim().slice(0,1200);render()
- }
- active.onerror=()=>{if(active===rec)$('#status').textContent=t[28]}
- active.onend=()=>{if(active===rec){rec=null;$('#voice').textContent=t[5]}}
- active.start();$('#voice').textContent=t[38]
+
+function fields() {
+  const selected = topics[$("#topic").value];
+  $("#measurements").hidden = selected.length === 0;
+  const container = $("#fields");
+  container.replaceChildren();
+  for (const field of selected) {
+    const label = node("label", "", container);
+    node("span", t(field), label).dataset.field = field;
+    const input = node("input", "", label);
+    input.name = field;
+    input.type = "number";
+    input.step = "any";
+    input.inputMode = "decimal";
+  }
+  $("#checkin textarea").placeholder = $("#topic").value === "diabetes" ? t("capture") : "";
 }
-$('#clear').onclick=()=>{cancel();responses.fill("");topics=new Set([0]);intake();inputs.forEach(e=>e.value='');$('#note').value='';render()}
-$('#note').oninput=render
-$('#lang').onchange=()=>{cancel();translate()}
-$('#print').onclick=()=>window.print()
-for(const [key,values] of Object.entries(study.metrics)){
- const row=line($('tbody'),'','tr')
- for(const v of [key,...values])line(row,v,'td')
+
+function formatDate(value) {
+  return new Date(value.slice(0,10) + "T12:00:00").toLocaleDateString($("#language").value,
+    {year:"numeric",month:"short",day:"numeric"});
 }
-$("#urgent").onchange=render;translate()
+
+function renderTimeline() {
+  const list = $("#timeline");
+  list.replaceChildren();
+  if (state.rows.length === 0) node("p", t("empty"), list, "caption");
+  for (const row of state.rows) {
+    const item = button(t(row.topic), list, () => loadBrief(row.id), "list-entry");
+    item.setAttribute("aria-pressed", row.id === state.selected);
+    node("span", formatDate(row.date), item);
+  }
+  renderBrief();
+}
+
+async function loadBrief(id) {
+  const result = await api("checkins/" + id + "/brief");
+  if (!state.rows.some(row => row.id === id)) return;
+  state.selected = id;
+  state.summary = result;
+  state.agenda = null;
+  renderTimeline();
+  $("#brief").scrollIntoView({ block: "nearest" });
+}
+
+async function loadRows(prefer = state.selected) {
+  state.rows = state.user.role === "patient" ? await api("timeline") :
+    state.patient ? await api("patient?email=" + encodeURIComponent(state.patient)) : [];
+  state.rows.sort((a,b) => b.date.localeCompare(a.date) || b.created.localeCompare(a.created));
+  state.selected = "";
+  state.agenda = null;
+  const id = state.rows.find(row => row.id === prefer)?.id;
+  if (id) await loadBrief(id);
+  else renderTimeline();
+}
+
+async function loadSharing() {
+  const grants = await api("shares");
+  $("#grants").replaceChildren();
+  for (const email of grants) {
+    const item = node("p", email + " ", $("#grants"), "caption");
+    button(t("revoke"), item, async () => {
+      await api("revoke", { email });
+      await loadSharing();
+      status(t("sharingUpdated"));
+    });
+  }
+}
+
+async function loadPanel() {
+  const patients = await api("panel");
+  const list = $("#patients");
+  list.replaceChildren();
+  if (!patients.length) node("p", t("empty"), list, "caption");
+  for (const email of patients) {
+    const row = button(email, list, async () => {
+      state.patient = email;
+      for (const entry of list.children) entry.setAttribute("aria-pressed", entry === row);
+      await loadRows("");
+    }, "list-entry");
+    row.setAttribute("aria-pressed", email === state.patient);
+  }
+}
+
+async function openWorkspace(user) {
+  state.user = user;
+  $("#workspace").dataset.role = user.role;
+  state.rows = [];
+  state.selected = "";
+  state.patient = "";
+  $("#auth").hidden = true;
+  $("#workspace").hidden = false;
+  $("#logout").hidden = false;
+  const own = user.role === "patient";
+  $("#checkin").hidden = !own;
+  $("#sharing").hidden = !own;
+  $("#panel").hidden = own;
+  syncLabels();
+  if (own) await Promise.all([loadRows(), loadSharing()]);
+  else await loadPanel();
+}
+
+function addMeasurements(container, row) {
+  const values = Object.entries(row.measures);
+  if (!values.length) return;
+  node("p", t("dateCompare"), container, "caption");
+  for (const [name, current] of values) {
+    const previous = state.summary.comparison[name];
+    const line = node("div", "", container, "record-line");
+    node("span", t(name), line);
+    node("strong", String(current), line);
+    const past = node("span", previous ? previous.value + " · " + formatDate(previous.date) : "—", line, "caption");
+    if (previous) {
+      const delta = new Intl.NumberFormat($("#language").value, {signDisplay:"exceptZero",maximumFractionDigits:3});
+      node("small", t("delta") + " " + delta.format(previous.delta), past, "delta");
+    }
+  }
+}
+
+function addAgenda(container, row) {
+  node("h3", t("discussion"), container);
+  const list = node("div", "", container);
+  if (state.agenda) {
+    for (const {kind, source, quote} of state.agenda.items) {
+      const item = node("div", "", list, "agenda-item");
+      node("strong", t(kind), item);
+      if (quote) node("p", "“" + quote + "”", item);
+      const entry = state.rows.find(record => record.id === source);
+      const label = t("quoteEvidence") + " · " + formatDate(entry?.date ?? row.date);
+      if (entry && source !== row.id) button(label, item, () => loadBrief(source));
+      else node("p", label, item, "caption");
+    }
+    node("p", state.agenda.model, list, "caption");
+    return;
+  }
+  for (const key of ["change", state.summary.missing.length ? "report" : "followup"]) {
+    node("p", t(key), list);
+  }
+  if (state.summary.missing.length) {
+    node("p", t("missing") + " · " + state.summary.missing.map(t).join(", "), list, "caption");
+  }
+}
+
+function addFeedback(container, row) {
+  if (!row.reviews.length && state.user.role === "patient") return;
+  node("h3", t("feedback"), container);
+  for (const review of row.reviews) {
+    const item = node("div", "", container, "feedback");
+    node("p", review.text, item, "text-note");
+    node("p", review.author + " · " + formatDate(review.created), item, "caption");
+  }
+  if (state.user.role !== "clinician") return;
+  const form = node("form", "", container);
+  form.id = "feedback-form";
+  const label = node("label", t("feedback"), form);
+  const input = node("textarea", "", label);
+  input.required = true;
+  input.maxLength = 1600;
+  const submit = node("button", t("addFeedback"), form);
+  form.onsubmit = event => {
+    event.preventDefault();
+    run(async () => {
+      await api("checkins/" + row.id + "/feedback", {text: input.value});
+      await loadRows(row.id);
+      status(t("saved"));
+    }, submit);
+  };
+}
+
+function renderBrief() {
+  const row = state.rows.find(record => record.id === state.selected);
+  const container = $("#brief");
+  container.hidden = !row;
+  container.replaceChildren();
+  if (!row) return;
+  node("p", t(row.topic) + " · " + formatDate(row.date), container, "eyebrow");
+  node("h2", t("brief"), container);
+  addMeasurements(container, row);
+  if (row.note) node("p", row.note, container, "text-note");
+  addAgenda(container, row);
+  addFeedback(container, row);
+  const actions = node("div", "", container, "actions");
+  button(t("model"), actions, async () => {
+    if (!window.confirm(t("consent"))) return;
+    status(t("modelWorking"));
+    const result = await api("checkins/" + row.id + "/agenda", {consent: true});
+    status();
+    if (state.selected === row.id) {
+      state.agenda = result;
+      renderBrief();
+    }
+  }, "primary");
+  button(t("print"), actions, () => window.print());
+  if (state.user.role === "patient") {
+    button(t("delete"), actions, async () => {
+      if (!window.confirm(t("deleteConfirm"))) return;
+      await api("checkins/" + row.id + "/delete", {});
+      await loadRows("");
+    });
+  }
+  const survey = state.summary.survey;
+  if (survey) {
+    const details = node("details", "", container, "research");
+    node("summary", t("survey"), details);
+    node("p", t("surveyScope"), details);
+    for (const [model, metrics] of Object.entries(survey.metrics)) {
+      node("p", model + " · AUROC " + metrics[0] + " · AP " + metrics[1] + " · Brier " + metrics[2], details, "caption");
+    }
+    node("p", "UCI 891 · n = " + survey.n, details, "caption");
+  }
+  const result = state.summary.research;
+  if (result) {
+    const details = node("details", "", container, "research");
+    node("summary", t("research"), details);
+    node("p", t("researchOnly"), details);
+    node("strong", (100 * result.estimate).toFixed(1) + "%", details);
+    node("p", "AUROC " + result.metrics.full[0] + " · Brier " + result.metrics.full[2] + " · n = " + result.n, details, "caption");
+  }
+}
+
+$("#sign-in").onclick = () => setSignup(false);
+$("#sign-up").onclick = () => setSignup(true);
+$("#auth-form").onsubmit = event => {
+  event.preventDefault();
+  const form = event.currentTarget;
+  run(async () => {
+    const body = Object.fromEntries(new FormData(form));
+    if (!state.signup) delete body.invite;
+    const user = await api(state.signup ? "signup" : "login", body);
+    form.reset();
+    await openWorkspace(user);
+  }, $("#auth-submit"));
+};
+
+$("#logout").onclick = () => run(async () => {
+  await api("logout", {});
+  state.user = null;
+  state.rows = [];
+  state.selected = "";
+  state.agenda = null;
+  speech?.abort();
+  $("#brief").replaceChildren();
+  $("#timeline").replaceChildren();
+  $("#patients").replaceChildren();
+  $("#grants").replaceChildren();
+  $("#checkin").reset();
+  resetCheckin();
+  showAuth();
+});
+
+$("#sharing-form").onsubmit = event => {
+  event.preventDefault();
+  const form = event.currentTarget;
+  if (!window.confirm(t("shareConfirm"))) return;
+  run(async () => {
+    await api("shares", Object.fromEntries(new FormData(form)));
+    form.reset();
+    await loadSharing();
+    status(t("sharingUpdated"));
+  }, form.querySelector("button"));
+};
+
+function resetCheckin() {
+  const date = new Date();
+  $("#checkin").elements.date.value = new Date(date - date.getTimezoneOffset() * 60000).toISOString().slice(0,10);
+  $("#routine").hidden = false;
+  fields();
+}
+
+$("#checkin").onsubmit = event => {
+  event.preventDefault();
+  const form = event.currentTarget;
+  run(async () => {
+    const inputs = new FormData(form);
+    const topic = inputs.get("topic");
+    const measures = Object.fromEntries(topics[topic].filter(key => inputs.get(key) !== "")
+      .map(key => [key, Number(inputs.get(key))]));
+    const result = await api("checkins", {
+      topic, measures, date: inputs.get("date"), note: inputs.get("note"),
+      language: $("#language").value, urgent: $("#urgent").checked,
+    });
+    form.reset();
+    resetCheckin();
+    form.elements.topic.value = topic;
+    fields();
+    await loadRows(result.id);
+    status(t("saved"));
+  }, form.querySelector(".primary"));
+};
+
+$("#topic").onchange = fields;
+$("#urgent").onchange = event => {
+  $("#routine").hidden = event.target.checked;
+  if (event.target.checked) speech?.abort();
+};
+$("#voice").onclick = () => {
+  if (speech) return speech.stop();
+  const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!Recognition) return status(t("voiceUnavailable"));
+  if (!window.confirm(t("voiceConsent"))) return;
+  const active = new Recognition();
+  speech = active;
+  active.lang = $("#language").value + "-IN";
+  active.onresult = event => {
+    if (!state.user || speech !== active) return;
+    const note = $("#checkin textarea");
+    note.value = (note.value + " " + event.results[0][0].transcript).trim().slice(0,2000);
+  };
+  active.onerror = () => status(t("voiceUnavailable"));
+  active.onend = () => { speech = undefined; $("#voice").textContent = t("voice"); };
+  try {
+    active.start();
+    $("#voice").textContent = "■ " + t("voice");
+  } catch {
+    speech = undefined;
+    status(t("voiceUnavailable"));
+  }
+};
+$("#language").onchange = () => {
+  speech?.abort();
+  syncLabels();
+  if ($("#topic").value === "diabetes") $("#checkin textarea").placeholder = t("capture");
+  if (state.user?.role === "patient") run(loadSharing);
+};
+for (const topic of Object.keys(topics)) node("option", "", $("#topic")).value = topic;
+syncLabels();
+resetCheckin();
+api("me").then(openWorkspace, showAuth).catch(error => status(error.message));

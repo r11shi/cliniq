@@ -1,32 +1,85 @@
 <!doctype html>
-<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ClinIQ · Heart failure review</title>
-<link rel="stylesheet" href="style.css">
-<header><b><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="10" fill="#176558"/><path d="M4 17h7l3-9 4 16 3-10 2 3h5" fill="none" stroke="white" stroke-width="2"/></svg>ClinIQ</b><select id="lang" aria-label="Language"><option value="en">English</option><option value="hi">हिन्दी</option><option value="mr">मराठी</option></select></header>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ClinIQ · Follow-up workspace</title>
+<link rel="stylesheet" href="/style.css">
+<script src="/i18n.js" defer></script>
+<script src="/app.js" defer></script>
+</head>
+<body>
+<header class="masthead">
+  <div class="brand"><span class="brand-mark" aria-hidden="true">+</span> ClinIQ</div>
+  <div class="mast-actions">
+    <label class="sr-only" for="language">Language</label>
+    <select id="language"><option value="en">English</option><option value="hi">हिन्दी</option><option value="mr">मराठी</option></select>
+    <button id="logout" data-copy="logout" hidden></button>
+  </div>
+</header>
 <main>
-<small data-i="0"></small><h1 data-i="1"></h1><p data-i="2"></p>
-<section id="intake"><div id="warning"></div><label id="flag"><input type="checkbox" id="urgent"><span></span></label><div id="paths"></div><div id="follow"></div></section><div class="layout">
-<section>
-<h2 data-i="3"></h2>
-<div id="matrix"></div>
-<hr><h2 data-i="4"></h2>
-<textarea maxlength="1200" id="note" aria-label="Visit notes"></textarea>
-<div class="bar"><button id="voice" data-i="5"></button><button id="clear" data-i="6"></button></div>
-<p id="privacy" data-i="7"></p>
-</section>
-<aside>
-<section class="brief">
-<small data-i="8"></small><h2 id="progress"></h2><progress max="4" value="0"></progress>
-<div id="summary"></div>
-<div id="answers"></div><p id="story"></p>
-<h3 data-i="9"></h3><ol id="questions"></ol>
-<button id="ai" data-i="10"></button><p role="status" id="status"></p>
-<button class="primary" id="print" data-i="11"></button>
-</section>
-<details><summary data-i="12"></summary><p data-i="13"></p>
-<strong id="score"></strong><div id="why"></div>
-<p id="posterior"></p><p id="cohort"></p><table><thead><tr><th>Model</th><th>AUROC</th><th>AP</th><th>Brier</th></tr></thead><tbody></tbody></table>
-<p data-i="14"></p>
-<a href="https://archive.ics.uci.edu/dataset/519/heart+failure+clinical+records">UCI · Heart Failure Clinical Records ↗</a></details>
-</aside></div></main>
-<script src="model.js"></script><script src="intake.js"></script><script src="app.js"></script></html>
+  <p role="status" id="status" hidden></p>
+  <section id="auth" class="welcome" hidden>
+    <div class="welcome-copy">
+      <p class="eyebrow" data-copy="welcomeLabel"></p>
+      <h1 data-copy="welcome"></h1>
+      <p class="intro" data-copy="welcomeBody"></p>
+      <p class="policy" data-copy="privacy"></p>
+    </div>
+    <form id="auth-form" class="card">
+      <div class="tabs"><button type="button" id="sign-in" aria-pressed="true" data-copy="login"></button><button type="button" id="sign-up" aria-pressed="false" data-copy="signup"></button></div>
+      <label><span data-copy="email"></span><input required name="email" type="email" autocomplete="username" maxlength="254"></label>
+      <label><span data-copy="password"></span><input required name="password" type="password" autocomplete="current-password" minlength="12" maxlength="128"></label>
+      <label id="invite" hidden><span data-copy="invite"></span><input name="invite" maxlength="128" autocomplete="off"></label>
+      <button class="primary" id="auth-submit" data-copy="login"></button>
+    </form>
+  </section>
+  <div id="workspace" hidden>
+    <p class="eyebrow" id="identity"></p>
+    <h1 id="title"></h1>
+    <div class="workspace-grid">
+      <div id="primary-column">
+        <form id="checkin" class="card" hidden>
+          <h2 data-copy="checkin"></h2>
+          <div class="split">
+            <label><span data-copy="condition"></span><select id="topic" name="topic"></select></label>
+            <label><span data-copy="date"></span><input required type="date" name="date"></label>
+          </div>
+          <details class="emergency">
+            <summary data-copy="urgent"></summary>
+            <p data-copy="emergency"></p>
+            <label class="checkbox"><input type="checkbox" id="urgent"><span data-copy="urgentYes"></span></label>
+          </details>
+          <div id="routine">
+            <fieldset id="measurements"><legend data-copy="measurements"></legend><div id="fields" class="split"></div></fieldset>
+            <label><span data-copy="note"></span><textarea name="note" maxlength="2000" rows="4"></textarea></label>
+            <div class="form-actions">
+              <button type="button" id="voice" data-copy="voice"></button>
+              <button class="primary" data-copy="save"></button>
+            </div>
+          </div>
+        </form>
+        <section id="brief" class="card" hidden></section>
+      </div>
+      <aside>
+        <section id="panel" class="card small-card" hidden>
+          <h2 data-copy="panel"></h2><div id="patients"></div>
+        </section>
+        <section class="card small-card">
+          <h2 data-copy="timeline"></h2>
+          <div id="timeline"></div>
+        </section>
+        <section id="sharing" class="card small-card" hidden>
+          <h2 data-copy="sharing"></h2>
+          <form id="sharing-form">
+            <label><span data-copy="doctorEmail"></span><input required type="email" name="email" maxlength="254"></label>
+            <button data-copy="share"></button>
+          </form>
+          <div id="grants"></div>
+        </section>
+      </aside>
+    </div>
+  </div>
+</main>
+</body>
+</html>
