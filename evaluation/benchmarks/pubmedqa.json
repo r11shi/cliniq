@@ -1,0 +1,52 @@
+{
+  "dataset": "qiaojin/PubMedQA",
+  "split": "pqa_labeled (all 1000)",
+  "file": "pqa_labeled/train-00000-of-00001.parquet",
+  "setting": "reasoning-required (abstract context given, long answer hidden)",
+  "model": "google/medgemma-2-E4B-it",
+  "runtime": "llama.cpp server, GGUF Q4_K_M (ggml-org/medgemma-2-E4B-it-GGUF), CPU",
+  "n": 1000,
+  "correct": 715,
+  "accuracy": 0.715,
+  "wilson_95": [
+    0.6862,
+    0.7421
+  ],
+  "seed": 42,
+  "sample": "first 1000 after random.Random(42).shuffle of the full split",
+  "sample_ids_sha256": "f1ec58869a8152c2ddfd29cbbc48dda0cde93bb8ca160d156c77b1d95dd41245",
+  "decoding": "direct answer, no chain of thought: assistant prefilled with 'The answer is \"'; prediction = valid label with the highest next-token log-probability (top 20); thinking off",
+  "invalid": 0,
+  "prediction_counts": {
+    "yes": 543,
+    "maybe": 134,
+    "no": 323
+  },
+  "gold_counts": {
+    "yes": 552,
+    "no": 338,
+    "maybe": 110
+  },
+  "per_class": {
+    "yes": {
+      "n": 552,
+      "recall": 0.7953
+    },
+    "no": {
+      "n": 338,
+      "recall": 0.7426
+    },
+    "maybe": {
+      "n": 110,
+      "recall": 0.2273
+    }
+  },
+  "majority_class_baseline": {
+    "label": "yes",
+    "accuracy": 0.552
+  },
+  "chance": 0.3333,
+  "median_seconds": 3.57,
+  "run_date": "2026-12-16",
+  "trace": "pubmedqa-trace.jsonl"
+}

@@ -7,14 +7,14 @@ import { useTheme } from "next-themes";
 import { BookOpen, FolderHeart, LogIn, LogOut, MessageCircle, Moon, Stethoscope, Sun } from "lucide-react";
 import { useLang } from "@/lib/strings";
 import { useAuth } from "@/lib/useAuth";
-import Asha from "@/components/cliniq/Asha";
+import BrandMark from "@/components/cliniq/BrandMark";
 
 const LANGS = [["en", "EN"], ["hi", "हिं"], ["mr", "मरा"]];
 
 export function Logo({ size = 34 }) {
   return (
     <Link href="/" className="flex items-center gap-2">
-      <Asha size={size} />
+      <BrandMark size={size} />
       <span className="font-display text-[22px] font-semibold leading-none">ClinIQ</span>
     </Link>
   );

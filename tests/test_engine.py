@@ -100,23 +100,8 @@ def test_no_ai_still_answers(monkeypatch):
     assert c.post(f"/api/sessions/{sid}/brief").status_code == 200
 
 
-def test_daily_allowance_and_caps(monkeypatch):
-    import os, tempfile
-    os.environ.setdefault("SQLITE_PATH", os.path.join(tempfile.mkdtemp(), "u.sqlite"))
-    from fastapi.testclient import TestClient
-    from cliniq import main
+def test_model_daily_caps(monkeypatch):
     from cliniq.llm import router
-    monkeypatch.setattr(main, "AI_PER_DAY", 2)
-    calls = []
-    monkeypatch.setattr(router, "chat", lambda *a, **k: calls.append(1) or (_ for _ in ()).throw(router.NoModel("x")))
-    c = TestClient(main.app, headers={"x-forwarded-for": "9.9.9.9"})
-    sid = c.post("/api/sessions", json={}).json()["id"]
-    before = c.get("/api/usage").json()
-    for _ in range(4):
-        assert c.post(f"/api/sessions/{sid}/ask", json={"text": "hi"}).status_code == 200  # always answers
-    after = c.get("/api/usage").json()
-    assert after["limit"] == 2 and after["used"] == 2 and len(calls) == 2 - before["used"]
-    # model caps: a model at its cap is skipped
     monkeypatch.setenv("GEMINI_DAILY_LIMIT", "1")
     key = f"model:{router.quota_day()}:m"
     router.usage_add(key)

@@ -64,22 +64,10 @@ async def headers(request: Request, call_next):
     return response
 
 
-AI_PER_DAY = int(os.getenv("AI_CALLS_PER_DAY", "40"))
-
-
-def client_key(request: Request):
-    if CURRENT_USER.get():
-        return "user:" + CURRENT_USER.get()
-    return "ip:" + request.headers.get("x-forwarded-for", request.client.host if request.client else "?").split(",")[0].strip()
-
-
 def throttle(request: Request):
-    """Spend one unit of this person's daily AI allowance. When it is used up the caller falls back
-    to the rule-based reply (router.NoModel), so the person still gets an answer."""
-    key = f"client:{router.quota_day()}:{client_key(request)}"
-    if store().count(key) >= AI_PER_DAY:
-        raise router.NoModel("daily AI allowance used")
-    store().bump(key)
+    """Kept as the single hook before AI calls. There is no per-person limit: shared quota is
+    protected by the per-model daily caps in the router, which fall through to Gemma 4."""
+    return None
 
 
 def now():
@@ -549,10 +537,8 @@ def records(body: RecordIds):
 
 @app.get("/api/usage")
 def usage(request: Request):
-    """This person's AI allowance for today, plus each model's count against its daily cap."""
-    day = router.quota_day()
-    return {"used": store().count(f"client:{day}:{client_key(request)}"), "limit": AI_PER_DAY,
-            "resets": "midnight Pacific time", "models": router.status()}
+    """Each model's request count today against its daily cap."""
+    return {"resets": "midnight Pacific time", "models": router.status()}
 
 
 @app.get("/api/evidence")

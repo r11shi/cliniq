@@ -1,0 +1,57 @@
+{
+  "dataset": "openlifescienceai/medmcqa",
+  "split": "validation",
+  "file": "data/validation-00000-of-00001.parquet",
+  "model": "google/medgemma-2-E4B-it",
+  "runtime": "llama.cpp server, GGUF Q4_K_M (ggml-org/medgemma-2-E4B-it-GGUF), CPU",
+  "n": 500,
+  "correct": 276,
+  "accuracy": 0.552,
+  "wilson_95": [
+    0.5082,
+    0.595
+  ],
+  "seed": 42,
+  "sample": "first 500 after random.Random(42).shuffle of the full split",
+  "sample_ids_sha256": "e57d2ce07d3f0490cc9ed6b7a13754e4af454f7bcb2cb5a2a072528fe55b1617",
+  "decoding": "direct answer, no chain of thought: assistant prefilled with 'The answer is \"'; prediction = valid label with the highest next-token log-probability (top 20); thinking off",
+  "invalid": 0,
+  "prediction_counts": {
+    "D": 81,
+    "A": 168,
+    "B": 117,
+    "C": 134
+  },
+  "gold_counts": {
+    "B": 129,
+    "C": 109,
+    "D": 102,
+    "A": 160
+  },
+  "per_class": {
+    "A": {
+      "n": 160,
+      "recall": 0.6062
+    },
+    "B": {
+      "n": 129,
+      "recall": 0.5116
+    },
+    "C": {
+      "n": 109,
+      "recall": 0.6147
+    },
+    "D": {
+      "n": 102,
+      "recall": 0.451
+    }
+  },
+  "majority_class_baseline": {
+    "label": "A",
+    "accuracy": 0.32
+  },
+  "chance": 0.25,
+  "median_seconds": 1.65,
+  "run_date": "2026-12-16",
+  "trace": "medmcqa-trace.jsonl"
+}

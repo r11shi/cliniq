@@ -16,7 +16,7 @@ export default function CareCard({ care }) {
   if (!care) return null;
   const dark = care.level === "emergency" || care.level === "urgent";
   return (
-    <div className={`space-y-3 rounded-[24px] p-5 ${TONE[care.level]}`}>
+    <div className={`animate-fadeUp space-y-3 rounded-[24px] p-5 ${TONE[care.level]}`}>
       <div>
         <p className={`text-xs font-semibold ${dark ? "opacity-80" : "opacity-70"}`}>{t("nextStep")}</p>
         <p className="font-display text-2xl font-semibold leading-tight">{t(`care_${care.level}`)}</p>
@@ -32,7 +32,7 @@ export default function CareCard({ care }) {
             href={`https://www.google.com/maps/search/${encodeURIComponent((s === "emergency" ? "hospital emergency" : t(`spec_${s}`)) + " near me")}`}
             target="_blank"
             rel="noreferrer"
-            className={`inline-flex h-10 items-center gap-1.5 rounded-full px-4 text-sm font-semibold ${dark ? "bg-white/20 hover:bg-white/30" : "bg-card hover:brightness-95"}`}
+            className={`press inline-flex h-10 items-center gap-1.5 rounded-full px-4 text-sm font-semibold ${dark ? "bg-white/20 hover:bg-white/30" : "bg-card hover:brightness-95"}`}
           >
             <MapPin className="size-4" /> {t(`spec_${s}`)}
           </a>

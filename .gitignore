@@ -13,4 +13,3 @@ cdc-data.csv
 worker-upload/
 data/nhanes/
 frontend/node_modules/
-evaluation/benchmarks/*-trace.jsonl

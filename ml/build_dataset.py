@@ -14,11 +14,24 @@ sys.path.insert(0, str(ROOT))
 from cliniq.features import FEATURE_KEYS  # noqa: E402
 
 DATA = ROOT / "data" / "nhanes"
-CYCLE_YEAR = {"H": "2013-2014", "I": "2015-2016", "J": "2017-2018"}
+# P (2017-March 2020) is the pre-pandemic file that NHANES released instead of a separate 2019-20
+# cycle; it contains the 2017-18 participants. L (Aug 2021-Aug 2023) is the newest cycle.
+CYCLE_YEAR = {"H": "2013-2014", "I": "2015-2016", "P": "2017-2020", "L": "2021-2023"}
 
 
 def read(table, suffix):
-    return pd.read_sas(DATA / f"{table}_{suffix}.xpt", format="xport", encoding=None).set_index("SEQN")
+    name = f"P_{table}.xpt" if suffix == "P" else f"{table}_{suffix}.xpt"
+    path = DATA / name
+    if not path.exists():
+        return None
+    return pd.read_sas(path, format="xport", encoding=None).set_index("SEQN")
+
+
+def col(frame, name, index):
+    """A column, or all-missing when the table or question was not released for this cycle."""
+    if frame is None or name not in frame:
+        return pd.Series(np.nan, index=index)
+    return frame[name]
 
 
 def yes_no(series):
@@ -39,12 +52,18 @@ def cycle(suffix):
     frame["waist_cm"] = bmx.BMXWAIST
 
     bpx = read("BPX", suffix)
-    sys_cols = [c for c in ["BPXSY1", "BPXSY2", "BPXSY3"] if c in bpx]
-    dia_cols = [c for c in ["BPXDI1", "BPXDI2", "BPXDI3"] if c in bpx]
-    # A diastolic of 0 is an NHANES artefact of the auscultation protocol.
-    frame["sbp"] = bpx[sys_cols].mean(axis=1)
-    frame["dbp"] = bpx[dia_cols].where(bpx[dia_cols] > 0).mean(axis=1)
-    frame["pulse"] = bpx.BPXPLS
+    if bpx is not None:  # 2013-2016: manual (auscultatory) readings
+        sys_cols = [c for c in ["BPXSY1", "BPXSY2", "BPXSY3"] if c in bpx]
+        dia_cols = [c for c in ["BPXDI1", "BPXDI2", "BPXDI3"] if c in bpx]
+        # A diastolic of 0 is an NHANES artefact of the auscultation protocol.
+        frame["sbp"] = bpx[sys_cols].mean(axis=1)
+        frame["dbp"] = bpx[dia_cols].where(bpx[dia_cols] > 0).mean(axis=1)
+        frame["pulse"] = bpx.BPXPLS
+    else:  # 2017 onwards: oscillometric device readings
+        bpo = read("BPXO", suffix)
+        frame["sbp"] = bpo[["BPXOSY1", "BPXOSY2", "BPXOSY3"]].mean(axis=1)
+        frame["dbp"] = bpo[["BPXODI1", "BPXODI2", "BPXODI3"]].mean(axis=1)
+        frame["pulse"] = bpo[["BPXOPLS1", "BPXOPLS2", "BPXOPLS3"]].mean(axis=1)
 
     frame["hba1c"] = read("GHB", suffix).LBXGH
     bio = read("BIOPRO", suffix)
@@ -67,18 +86,20 @@ def cycle(suffix):
     frame["smoker_now"] = now.where(frame.smoker_ever.reindex(smq.index) != 0, 0.0)
 
     mcq = read("MCQ", suffix)
-    frame["family_heart"] = yes_no(mcq.MCQ300A)
-    frame["family_asthma"] = yes_no(mcq.MCQ300B)
-    frame["family_diabetes"] = yes_no(mcq.MCQ300C)
+    # Family-history questions were dropped from the 2021-23 questionnaire: missing there.
+    frame["family_heart"] = yes_no(col(mcq, "MCQ300A", mcq.index))
+    frame["family_asthma"] = yes_no(col(mcq, "MCQ300B", mcq.index))
+    frame["family_diabetes"] = yes_no(col(mcq, "MCQ300C", mcq.index))
 
-    cdq = read("CDQ", suffix)
-    chest = yes_no(cdq.CDQ001)
+    cdq = read("CDQ", suffix)  # not released for 2021-23: all missing there
+    idx = cdq.index if cdq is not None else frame.index
+    chest = yes_no(col(cdq, "CDQ001", idx))
     frame["chest_pain"] = chest
-    exertion = yes_no(cdq.CDQ002)
-    frame["chest_pain_exertion"] = exertion.where(chest != 0, 0.0)
-    frame["chest_pain_relieved_rest"] = yes_no(cdq.CDQ005)
-    frame["severe_chest_pain"] = yes_no(cdq.CDQ008)
-    frame["dyspnea_exertion"] = yes_no(cdq.CDQ010)
+    exertion = yes_no(col(cdq, "CDQ002", idx))
+    frame["chest_pain_exertion"] = exertion.where(chest != 0, 0.0) if cdq is not None else exertion
+    frame["chest_pain_relieved_rest"] = yes_no(col(cdq, "CDQ005", idx))
+    frame["severe_chest_pain"] = yes_no(col(cdq, "CDQ008", idx))
+    frame["dyspnea_exertion"] = yes_no(col(cdq, "CDQ010", idx))
 
     # Labels: physician-told diagnoses. Borderline diabetes counts as no diabetes.
     diq = read("DIQ", suffix)

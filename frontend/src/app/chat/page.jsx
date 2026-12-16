@@ -13,7 +13,7 @@ import RiskTable from "@/components/cliniq/RiskTable";
 import Grounded from "@/components/cliniq/Grounded";
 import CareCard from "@/components/cliniq/CareCard";
 import Voice from "@/components/cliniq/Voice";
-import Asha from "@/components/cliniq/Asha";
+import Sakhi from "@/components/cliniq/Sakhi";
 
 const MAX_QUESTIONS = 6;
 const MIN_GAIN = 0.02;
@@ -29,7 +29,7 @@ function Bubble({ role, children, wide, mood }) {
   }
   return (
     <div className="flex gap-2 animate-fadeUp">
-      <div className="w-8 shrink-0 pt-1"><Asha size={32} mood={mood} /></div>
+      <div className="w-8 shrink-0 pt-1"><Sakhi size={32} mood={mood} className="animate-pop" /></div>
       <div className={`min-w-0 space-y-3 rounded-[24px] rounded-tl-lg bg-card px-4 py-3.5 text-[15px] leading-relaxed shadow-[0_1px_2px_rgba(13,31,25,0.05)] ${wide ? "flex-1" : "max-w-[85%]"}`}>{children}</div>
     </div>
   );
@@ -38,7 +38,7 @@ function Bubble({ role, children, wide, mood }) {
 function Typing({ label }) {
   return (
     <div className="flex items-center gap-2 animate-fadeUp">
-      <Asha size={32} mood="thinking" />
+      <Sakhi size={32} mood="thinking" />
       <div className="inline-flex items-center gap-2 rounded-full bg-card px-4 py-3 text-sm text-muted-foreground">
         <span className="flex gap-1"><span className="typing-dot" /><span className="typing-dot [animation-delay:.15s]" /><span className="typing-dot [animation-delay:.3s]" /></span>
         {label}
@@ -67,10 +67,7 @@ function ChatInner() {
   const [pending, setPending] = useState({});
   const [share, setShare] = useState(null);
   const [lastModel, setLastModel] = useState(null);
-  const [usage, setUsage] = useState(null);
-  useEffect(() => {
-    if (!busy) api("/usage").then(setUsage).catch(() => {});
-  }, [busy]);
+
   const fileRef = useRef(null);
   const endRef = useRef(null);
   const viewRef = useRef(null);
@@ -280,7 +277,7 @@ function ChatInner() {
   };
 
   if (!view) {
-    return <div className="grid h-full place-items-center text-muted-foreground">{error || <Asha size={56} mood="thinking" bob />}</div>;
+    return <div className="grid h-full place-items-center text-muted-foreground">{error || <Sakhi size={56} mood="thinking" bob />}</div>;
   }
 
   const render = (m, i) => {
@@ -288,16 +285,16 @@ function ChatInner() {
       case "welcome":
         return (
           <div key={i} className="flex flex-col items-center gap-4 pb-4 pt-[8vh] text-center animate-fadeUp">
-            <Asha size={88} bob />
+            <Sakhi size={88} bob />
             <div className="space-y-1.5">
               <h1 className="text-4xl font-semibold">{t("hello")}</h1>
               <p className="text-muted-foreground">{t("helloSub")}</p>
             </div>
             {msgs.length === 1 && (
-              <div className="flex max-w-lg flex-wrap justify-center gap-2 pt-2">
+              <div className="stagger flex max-w-lg flex-wrap justify-center gap-2 pt-2">
                 {["s4", "s1", "s2", "s3"].map((k) => (
                   <button key={k} onClick={() => (k === "s4" ? fileRef.current?.click() : send(t(k)))}
-                    className={`inline-flex h-10 items-center gap-1.5 rounded-full px-4 text-sm font-semibold transition ${k === "s4" ? "bg-primary text-primary-foreground" : "bg-card hover:bg-accent"}`}>
+                    className={`press inline-flex h-10 items-center gap-1.5 rounded-full px-4 text-sm font-semibold transition hover:-translate-y-0.5 ${k === "s4" ? "bg-primary text-primary-foreground" : "bg-card hover:bg-accent"}`}>
                     {k === "s4" && <Paperclip className="size-4" />}{t(k)}
                   </button>
                 ))}
@@ -494,16 +491,11 @@ function ChatInner() {
       {started && (
         <div className="shrink-0 border-b border-border/60 bg-background/80 backdrop-blur">
           <div className="mx-auto flex max-w-2xl items-center gap-3 px-4 py-2.5">
-            <Asha size={34} mood={mood} />
+            <Sakhi key={mood} size={34} mood={mood} className="animate-pop" />
             <div className="min-w-0 flex-1">
-              <p className="font-display text-[17px] font-semibold leading-none">Asha</p>
+              <p className="font-display text-[17px] font-semibold leading-none">Sakhi</p>
               <div className="mt-1.5 h-1 w-28 rounded-full bg-muted"><div className="h-1 rounded-full bg-primary transition-all duration-700" style={{ width: `${(done / 5) * 100}%` }} /></div>
             </div>
-            {usage && (
-              <span title={t("aiLeftHint")} className={`rounded-full px-2.5 py-1 text-xs font-semibold ${usage.limit - usage.used <= 5 ? "bg-amber-100 text-amber-900 dark:bg-amber-500/15 dark:text-amber-100" : "bg-muted text-muted-foreground"}`}>
-                ✦ {t("aiLeft").replace("{n}", Math.max(0, usage.limit - usage.used))}
-              </span>
-            )}
             <button onClick={() => (window.location.href = "/chat/")} title={t("newCheck")} className="grid size-9 place-items-center rounded-full hover:bg-muted"><Plus className="size-4" /></button>
             <button onClick={remove} title={t("deleteData")} className="grid size-9 place-items-center rounded-full text-muted-foreground hover:bg-red-500/10 hover:text-red-600"><Trash2 className="size-4" /></button>
           </div>
@@ -538,7 +530,7 @@ function ChatInner() {
               className="max-h-36 min-h-10 flex-1 resize-none bg-transparent px-1 py-2.5 text-[15px] leading-5 outline-none placeholder:text-muted-foreground"
             />
             <Voice onText={(s) => setText((x) => (x ? x + " " : "") + s)} />
-            <button onClick={() => send()} disabled={!text.trim() || !!busy} title="Send" className="grid size-10 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground transition disabled:opacity-30"><ArrowUp className="size-5" /></button>
+            <button onClick={() => send()} disabled={!text.trim() || !!busy} title="Send" className="grid size-10 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground transition enabled:hover:scale-105 enabled:active:scale-90 disabled:opacity-30"><ArrowUp className="size-5" /></button>
           </div>
           <p className="mt-1.5 text-center text-[11px] text-muted-foreground">{t("disclaimer")}</p>
         </div>

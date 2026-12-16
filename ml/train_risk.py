@@ -1,6 +1,8 @@
 """Train ClinIQ's calibrated condition models on NHANES with temporal validation.
 
-Train: 2013-2014 and 2015-2016. Test: 2017-2018 (a later survey cycle, never seen).
+Train: 2013-2014, 2015-2016 and 2017-March 2020. Test: August 2021-August 2023, the newest
+cycle (post-pandemic, never seen). Family-history and chest-pain questions were not asked in 2021-23,
+so the test also measures performance with those inputs missing.
 Within training, participants are split into a fitting set and a calibration set.
 
 * Gradient boosting with native missing-value support, trained on copies of the
@@ -141,12 +143,24 @@ def hide(X, groups):
     return X
 
 
+TEST_CYCLE = "2021-2023"
+
+
+def screening(y, flagged):
+    """Treat "flagged" as a positive screen: the numbers a clinician asks about."""
+    tp = int((flagged & (y == 1)).sum()); fp = int((flagged & (y == 0)).sum())
+    fn = int((~flagged & (y == 1)).sum()); tn = int((~flagged & (y == 0)).sum())
+    div = lambda a, b: float(a / b) if b else None  # noqa: E731
+    return {"sensitivity": div(tp, tp + fn), "specificity": div(tn, tn + fp), "ppv": div(tp, tp + fp),
+            "npv": div(tn, tn + fn), "tp": tp, "fp": fp, "fn": fn, "tn": tn}
+
+
 def main():
     started = time.time()
     rng = np.random.default_rng(SEED)
     table = pd.read_csv(ROOT / "data" / "nhanes_adults.csv", index_col=0)
-    train_all = table[table.cycle != "2017-2018"]
-    test_all = table[table.cycle == "2017-2018"]
+    train_all = table[table.cycle != TEST_CYCLE]
+    test_all = table[table.cycle == TEST_CYCLE]
     ids = train_all.index.to_numpy().copy()
     rng.shuffle(ids)
     calib_ids = set(ids[: int(0.2 * len(ids))])
@@ -154,9 +168,10 @@ def main():
 
     artifact = {"feature_keys": FEATURE_KEYS, "conditions": {}, "answers": {},
                 "sklearn": sklearn.__version__, "alpha": ALPHA,
-                "train_cycles": ["2013-2014", "2015-2016"], "test_cycle": "2017-2018"}
+                "train_cycles": sorted(set(train_all.cycle)), "test_cycle": TEST_CYCLE}
     report = {"dataset": "NHANES (CDC), adults 18+", "train_cycles": artifact["train_cycles"],
-              "test_cycle": "2017-2018", "seed": SEED, "conformal_alpha": ALPHA,
+              "test_cycle": TEST_CYCLE, "train_n": int(len(train_all)), "test_n": int(len(test_all)),
+              "features": len(FEATURE_KEYS), "seed": SEED, "conformal_alpha": ALPHA,
               "sklearn": sklearn.__version__, "conditions": {}}
 
     for condition in CONDITIONS:
@@ -202,6 +217,7 @@ def main():
                     "uncertain_rate": float((has0 & has1).mean()),
                     "flag_rate": float((has1 & ~has0).mean()),
                 },
+                "flagged_as_screen": screening(yt, has1 & ~has0),
             }
             asian = test.asian.to_numpy() == 1
             if yt[asian].min() != yt[asian].max():
@@ -226,6 +242,9 @@ def main():
         m = HistGradientBoostingClassifier(max_iter=150, learning_rate=0.08, random_state=SEED).fit(X, y)
         artifact["answers"][key] = m
         Xt = test_all[test_all[key].notna()][FEATURE_KEYS].copy()
+        if len(Xt) < 50 or Xt[key].nunique() < 2:
+            report.setdefault("answer_models", {})[key] = {"auroc": None, "n": 0, "note": f"not asked in {TEST_CYCLE}"}
+            continue
         yt = Xt[key].to_numpy(int)
         Xt[hidden] = np.nan
         report.setdefault("answer_models", {})[key] = {

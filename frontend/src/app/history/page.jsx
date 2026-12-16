@@ -6,7 +6,7 @@ import { AlertTriangle, ChevronRight, FolderHeart, Plus, TrendingDown, TrendingU
 import { api } from "@/lib/api";
 import { useAuth } from "@/lib/useAuth";
 import { useLang } from "@/lib/strings";
-import Asha from "@/components/cliniq/Asha";
+import Sakhi from "@/components/cliniq/Sakhi";
 
 const LABEL = { hba1c: ["HbA1c", "%"], glucose: ["Fasting sugar", "mg/dL"], sbp: ["BP (upper)", "mmHg"], dbp: ["BP (lower)", "mmHg"], total_chol: ["Cholesterol", "mg/dL"], hdl: ["HDL", "mg/dL"], triglycerides: ["Triglycerides", "mg/dL"], bmi: ["BMI", "kg/m²"], hemoglobin: ["Haemoglobin", "g/dL"], creatinine: ["Creatinine", "mg/dL"] };
 const CARE = { emergency: "bg-red-600 text-white", urgent: "bg-orange-500 text-white", soon: "bg-amber-100 text-amber-900 dark:bg-amber-500/15 dark:text-amber-100", recheck: "bg-accent text-accent-foreground", routine: "bg-accent text-accent-foreground" };
@@ -60,7 +60,7 @@ export default function Record() {
         </div>
       )}
 
-      {items === null && <div className="grid place-items-center py-16"><Asha size={56} mood="thinking" bob /></div>}
+      {items === null && <div className="grid place-items-center py-16"><Sakhi size={56} mood="thinking" bob /></div>}
       {items !== null && items.length === 0 && (
         <div className="panel flex flex-col items-center gap-3 p-10 text-center text-muted-foreground">
           <FolderHeart className="size-8 text-primary" />
@@ -70,7 +70,7 @@ export default function Record() {
       <div className="space-y-3">
         {(items || []).map((s) => {
           return (
-            <Link key={s.id} href={`/chat/?s=${s.id}`} className="panel block space-y-3 p-4 transition hover:-translate-y-0.5">
+            <Link key={s.id} href={`/chat/?s=${s.id}`} className="panel hover-lift block space-y-3 p-4">
               <div className="flex items-center gap-3">
                 <div className="grid size-11 shrink-0 place-items-center rounded-2xl bg-accent">
                   {s.safety && s.safety !== "none" ? <AlertTriangle className="size-5 text-red-500" /> : <FolderHeart className="size-5 text-primary" />}

@@ -18,7 +18,7 @@ export default function RiskTable({ assessment, detailed = false }) {
   return (
     <section className="space-y-2">
       <h3 className="text-lg font-semibold">{t("estimates")}</h3>
-      <div className="space-y-3">
+      <div className="stagger space-y-3">
         {rows.map((c) => (
           <div key={c.condition}>
             <div className="flex items-center gap-3">
@@ -27,7 +27,7 @@ export default function RiskTable({ assessment, detailed = false }) {
               <span className={`w-24 rounded-full px-2.5 py-0.5 text-center text-xs font-semibold ${PILL[c.status]}`}>{label[c.status]}</span>
             </div>
             <div className="relative mt-1.5 h-1.5 rounded-full bg-muted">
-              <div className={`h-1.5 rounded-full ${c.status === "flagged" ? "bg-orange-500" : "bg-primary"}`} style={{ width: `${Math.max(2, c.probability * 100)}%` }} />
+              <div className={`animate-grow h-1.5 rounded-full ${c.status === "flagged" ? "bg-orange-500" : "bg-primary"}`} style={{ width: `${Math.max(2, c.probability * 100)}%` }} />
               <div className="absolute -top-1 h-3.5 w-0.5 rounded bg-foreground/40" style={{ left: `${c.baseline * 100}%` }} title={`${t("average")} ${pct(c.baseline)}`} />
             </div>
             {detailed && c.drivers.length > 0 && (

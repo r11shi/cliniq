@@ -2,81 +2,163 @@
 
 ## What it is
 **ClinIQ is a multilingual AI health assistant for lab reports and chronic-disease risk.**
-You chat with Asha in English, Hindi or Marathi, upload a blood report or describe how you feel, and get:
+You chat with **Sakhi** (सखी, "friend") in English, Hindi or Marathi, upload a blood report or describe how you feel, and get:
 
 1. **Your report explained.** Every value is read from the PDF or photo, shown with its source line, and compared with official guidelines (ADA, ACC/AHA, WHO…), in plain words.
 2. **Risk screening for 5 chronic diseases:** diabetes, hypertension, heart disease, stroke and asthma. The percentages are calibrated, and it says "uncertain" when the data is too thin.
-3. **Safety first.** Emergency signs (chest pain at rest, stroke signs…) immediately trigger "call 112 / 108".
-4. **A personal health record.** Every check-up is saved; you can see HbA1c, BP and cholesterol change over time on any device (with sign-in).
-5. **Share with a doctor.** A one-page structured summary (SOAP format) with a QR code, where every line is traceable to your data.
+3. **What to do next.** A care level (emergency → routine) and which specialist to see, with a "near me" search.
+4. **Safety first.** Emergency signs (chest pain at rest, stroke signs…) immediately trigger "call 112 / 108".
+5. **A personal health record.** Every check-up is saved; you can see HbA1c, BP and cholesterol change over time (with sign-in), and share a one-page doctor summary by QR.
 
-It is **screening and clinical decision support**, not a final diagnosis, and it never prescribes.
+It is **screening and decision support**, not a final diagnosis, and it never prescribes.
 
 ## The pitch (30 seconds)
-> Most Indians get lab reports they can't read, in a language they don't think in. Chronic diseases like diabetes and
-> hypertension go unnoticed for years. ClinIQ reads the report, explains it in Hindi/Marathi/English, screens risk for
-> five chronic diseases using ML validated on real national survey data, and keeps a health record the patient can share
-> with any doctor. LLMs handle language; validated ML handles numbers; fixed rules handle emergencies.
-
-## Questions externals will ask, and the answers
-- **"Is this a diagnosis app?"** It is diagnostic *support*: screening plus report interpretation. A screening tool that says "discuss this with a doctor" is the medically and legally correct claim for software that is not clinically validated. This is how real products in this space are positioned.
-- **"Why not just ask ChatGPT?"** A plain chatbot invents numbers and can't tell you how accurate it is. Here every number comes from a model with a measured AUROC on unseen data, and every sentence is checked against facts.
-- **"Where is the ML?"** Five calibrated risk models (gradient boosting and logistic regression), conformal uncertainty, and an information-gain question selector. All are trained and tested on CDC NHANES data.
-- **"Where is MedGemma?"** It is benchmarked on MedQA, PubMedQA and MedMCQA, and it is the first choice for writing doctor summaries when a server is available.
-- **"Is it accurate?"** See the numbers below. Each comes with a 95% confidence interval and a baseline.
-- **"Indian context?"** Hindi and Marathi, Asian BMI cut-offs, 112/108, and a subgroup check on Asian participants (diabetes AUROC 0.94).
+> Most Indians get lab reports they can't read, in a language they don't think in. Diabetes and hypertension go
+> unnoticed for years. ClinIQ reads the report, explains it in Hindi/Marathi/English, screens risk for five chronic
+> diseases with ML tested on real national survey data, tells you which doctor to see, and keeps a record you can share.
+> LLMs handle language; validated ML handles numbers; fixed rules handle emergencies.
 
 ## How it works (simple version)
-Think of it as a team where each member only does what they are good at:
+Each part does only what it is good at:
 
-| Team member | Job | Why this member |
+| Part | Job | Why |
 |---|---|---|
-| **Safety rules** (plain code) | Spot emergencies in your words, in all 3 languages | Rules don't hallucinate, so they always run first |
+| **Safety rules** (plain code) | Spot emergencies in your words, in all 3 languages | Rules don't hallucinate, so they run first |
 | **Guideline checker** (plain code) | "HbA1c 7.1% is in the diabetes range" | Thresholds come straight from published guidelines |
-| **ML risk models** (trained on real CDC data) | The risk numbers | Measured on real people, not guessed by a chatbot |
-| **Question picker** | Chooses the next question that reduces uncertainty most | So you answer 4–6 questions, not 40 |
-| **LLM** (Gemini/Gemma, MedGemma for briefs) | Understands what you type, explains results in your language | Language is what LLMs are good at |
-| **Fact checker** | Deletes any LLM sentence that isn't backed by a numbered fact | So the explanation can't invent numbers, doses or diagnoses |
+| **ML risk models** | The risk percentages | Measured on real people, not guessed by a chatbot |
+| **Question picker** | Asks the question that reduces uncertainty most | 4–6 questions instead of 40 |
+| **Care engine** (rules) | Emergency / see a doctor soon / routine, plus the specialist | Severity comes from rules, not from the LLM |
+| **LLM** (Gemini / Gemma 4, MedGemma for doctor briefs) | Understands what you type, explains in your language | Language is what LLMs are good at |
+| **Fact checker** | Deletes any LLM sentence not backed by a numbered fact | The explanation can't invent numbers or diagnoses |
 
-The key rule: **the LLM never makes up a number.** Every number comes from code or the ML model,
-and every sentence it writes must point to a fact (shown as small `F3`-style chips in the app).
+**The LLM never makes up a number.** If every AI provider is down, the app still answers: values are read by the
+report parser and the summary is written by rules.
 
-## Methodology (what we actually did)
-- **Data:** NHANES, the US CDC's national health survey with real lab tests. We used 17,961 adults from the 2013–14, 2015–16 and 2017–18 survey rounds. No synthetic data.
-- **Honest test:** trained on the 2013–16 surveys and tested on 2017–18 people the model never saw (a "future" year). This is stricter than a random split.
-- **Models:** gradient boosting and logistic regression; on a held-out calibration set we picked whichever was better (or their average) for each condition.
-- **Calibrated:** "30% risk" really means about 30 of 100 such people have it (isotonic calibration).
-- **Knows when it doesn't know:** conformal prediction labels a result "uncertain" instead of forcing yes/no.
-- **Works with missing data:** trained with randomly hidden fields, so it still works if you have no lab report.
-- **LLM benchmarks:** MedGemma 2 (the open medical model from Google) tested on standard medical exam datasets with a fixed random sample, confidence intervals, and every answer saved for audit.
+---
 
-## How good is it (in numbers)
-**Risk models.** Tested on 5,852 unseen people from the 2017–18 survey.
-AUROC = the chance that the model ranks a random person *with* the condition above one *without* it; 0.5 is a coin flip, 1.0 is perfect.
+## The ML, explained (read this before the viva)
 
-| Condition | AUROC | In plain words | Without a lab report |
-|---|---|---|---|
-| Diabetes | **0.94** | Excellent | 0.83 |
-| Heart disease | **0.89** | Very good | 0.88 |
-| High blood pressure | **0.83** | Good | 0.82 |
-| Stroke | **0.82** | Good | 0.81 |
-| Asthma | **0.77** | Fair | 0.76 |
+### 1. The data: why NHANES?
+**NHANES** (National Health and Nutrition Examination Survey, US CDC) is a national survey where each person
+answers a questionnaire, **is measured by trained staff** (BP, weight, waist) **and gives blood** (HbA1c, glucose,
+cholesterol, creatinine, blood count…). We need all three on the *same person* to learn "these values → this disease".
 
-- Calibration error is 0.5–3.5 percentage points, so the percentages can be taken at face value.
-- Its confidence range contains the true answer 88–92% of the time, as designed (target 90%). When it can't commit, it says "uncertain".
-- It also works on the Asian participants in the data (diabetes 0.94, hypertension 0.85), which matters for Indian users.
-- Honest caveat: a well-built simple logistic model is almost as accurate. Our gains are calibration, "I'm not sure", explanations and adaptive questions, not raw accuracy.
+| Option | Why not |
+|---|---|
+| Kaggle "diabetes.csv" (Pima, 768 rows, 1988) | Tiny, one community, women only, very old. Most student projects use it. |
+| UCI heart dataset (303 rows, 1988) | Tiny and old. |
+| Indian surveys (NFHS-5, LASI) | NFHS has only finger-prick glucose and BP, with no HbA1c, lipids or kidney tests. LASI needs a data-access application and has a smaller lab panel. Good for future validation, not available to us today. |
+| Hospital records (MIMIC etc.) | ICU patients, not the general public; needs credentialed access. |
+| **NHANES** | Free, public, real lab tests, national sample, a new round every ~2 years, used in thousands of papers. |
 
-**MedGemma 2 (E4B, 4-bit, on a CPU) on medical exams:** see the table in `README.md` → *MedGemma benchmarks*
-(MedQA full test set, PubMedQA all 1,000, MedMCQA 1,000), each with a 95% confidence interval and a baseline.
+**"Isn't it old?"** No. We use the four most recent rounds: **2013–14, 2015–16, 2017–Mar 2020 and Aug 2021–Aug 2023**.
+The newest round was released in 2024–25, so it is about as fresh as public lab data gets.
 
-**App checks:** red-flag, guideline, report-parsing, verifier and full-API tests pass. A full Hindi chat was tested in a real browser on desktop and mobile, against the live Render deployment.
+**"Isn't the number of records low?"** We have **29,951 adults**, each with 29 features, real labs and
+doctor-diagnosis labels. That is ~40× the Kaggle diabetes dataset, and every row is a real person, not a
+synthetic or duplicated one. For tabular data with ~30 features this is plenty for gradient boosting; the narrow
+confidence intervals below (±0.01 for diabetes) show the test set is big enough to measure reliably.
+
+### 2. The honest test: train on the past, test on the newest round
+- **Train:** 2013 – March 2020 → **21,798 adults**
+- **Test:** August 2021 – August 2023 → **8,153 adults the model never saw**, not even for tuning
+
+A random 80/20 split mixes people from the same years and flatters the model. Testing on a *later* survey round
+is how a deployed model is really used, so this is a stricter test (called *temporal validation*).
+
+### 3. The model pipeline (one per disease)
+1. **Features (29):** age, sex, BMI, waist, BP, pulse, HbA1c, glucose, lipids, creatinine, uric acid, ALT, blood count,
+   smoking, family history, chest-pain questions.
+2. **Two candidate models:** *gradient boosting* (HistGradientBoosting: many small decision trees; handles missing
+   values natively; captures jumps like "risk rises sharply above HbA1c 6.5") and *logistic regression*
+   (simple, interpretable baseline).
+3. **Model selection** on a separate calibration split: keep the better one or their average (diabetes, BP and heart
+   chose the average; stroke and asthma chose logistic).
+4. **Missing-data training:** during training we randomly hide whole groups (all labs, all exam values), so the same
+   model works for someone with no report.
+5. **Calibration (isotonic regression):** "30%" really means ~30 out of 100 such people have it.
+6. **Conformal prediction (α = 0.1):** instead of forcing yes/no, it says "likely", "unlikely" or "**uncertain**",
+   with ~90% coverage on similar data.
+7. **Explanations:** occlusion, meaning "how much does the risk change if we remove this value?" This is the "driven by HbA1c, age…" list.
+8. **Adaptive questions:** picks the question with the highest *expected information gain* (the one that most
+   reduces uncertainty), so users answer only what matters.
+
+### 4. The numbers
+
+**Main result: newest survey round (2021–23, 8,153 unseen people)**
+
+| Condition | AUROC (95% CI) | Simple logistic | No lab report | Sensitivity / specificity* | Calibration error |
+|---|---|---|---|---|---|
+| Diabetes | **0.917** (0.909–0.926) | 0.906 | 0.773 | 78% / 86% | 1.4 pts |
+| Heart disease | **0.829** (0.817–0.843) | 0.823 | 0.807 | 55% / 87% | 0.9 pts |
+| High BP | **0.813** (0.804–0.822) | 0.808 | 0.800 | 52% / 86% | 4.1 pts |
+| Stroke | **0.767** (0.746–0.787) | 0.768 | 0.757 | 30% / 90% | 0.7 pts |
+| Asthma | **0.625** (0.606–0.645) | 0.626 | 0.614 | 16% / 93% | 1.1 pts |
+
+\*when the model says "likely" (people marked "uncertain" are not counted as positive).
+
+**Same pipeline, when every question was asked** (trained 2013–16, tested on 5,852 people from 2017–18):
+diabetes **0.94**, heart disease **0.89**, high BP **0.83**, stroke **0.82**, asthma **0.77**.
+
+**Why is the newest round lower?** Three reasons, each one checkable:
+1. **The 2021–23 round did not ask the family-history or chest-pain questions**, so the test runs *without* them.
+   Asthma suffers most because "a parent has asthma" is one of its strongest signals (0.77 → 0.63). The app *does*
+   ask these questions, so real use is closer to the second set of numbers.
+2. **BP was measured with a different device** (automatic oscillometric instead of a manual cuff, from 2017),
+   and fewer people had blood tests in that round (~70% vs ~90%).
+3. **Post-COVID population shift.** Health patterns changed, which is exactly what a temporal test is meant to catch.
+
+Showing a drop with a reason is stronger than hiding it: it proves the test is honest.
+
+**How to read AUROC:** pick one random person *with* the disease and one *without*; AUROC is how often the model
+gives the sick person the higher risk. 0.5 = coin flip, 0.7–0.8 = fair to good, 0.8–0.9 = very good, above 0.9 = excellent.
+
+**Other checks**
+- **Calibration error at most 4.1 points** for every condition, so the percentages can be read at face value.
+- **Asian participants** (closest to Indian users): diabetes 0.92, heart disease 0.86, high BP 0.82.
+- **Conformal coverage 87–94%** (target 90%). For asthma in the newest round it marks 91% of people "uncertain"
+  instead of guessing, which is the right behaviour when key inputs are missing.
+- **Honest caveat:** a well-built logistic regression is almost as accurate (within ~0.01). Our gains are
+  calibration, "I'm not sure", missing-data handling, explanations and adaptive questions, not raw AUROC.
+
+### 5. Examiner questions on ML, with answers
+- **"Why gradient boosting and not deep learning?"** For tabular data with ~30 columns, boosted trees are the
+  standard best choice; neural nets need far more data and are harder to explain. We also report a logistic baseline.
+- **"Why not just accuracy?"** With 5% stroke prevalence, predicting "no stroke" for everyone is 95% "accurate".
+  AUROC, sensitivity/specificity, calibration error and Brier score are the right metrics for imbalanced medical data.
+- **"How do you handle class imbalance?"** We don't over-sample (that distorts probabilities); we keep the true
+  prevalence and calibrate, so a 5% risk really means 5%.
+- **"Any data leakage?"** Splits are by survey round, the test round is never used for training, tuning, calibration or
+  conformal thresholds, and the label questions are never inputs.
+- **"How are labels defined?"** "Has a doctor ever told you that you have diabetes / high BP / heart disease (CHD,
+  angina, heart attack or heart failure) / a stroke / asthma (and still have it)?" Undiagnosed people therefore count as
+  negatives, which is a known limit and is why we call it *screening*.
+- **"Is US data valid for India?"** Partly. The meaning of HbA1c and BP is the same everywhere, we checked the Asian subgroup, and
+  the guideline checker uses Asian BMI cut-offs. Validation on Indian data (LASI, ICMR-INDIAB) is future work.
+- **"Did you use synthetic data?"** No. Every training and test row is a real NHANES participant.
+- **"Can you reproduce it?"** `python ml/fetch_nhanes.py && python ml/build_dataset.py && python ml/train_risk.py`
+  (fixed seed). All results are in `evaluation/risk-models/*.json`.
+
+---
+
+## MedGemma benchmarks
+MedGemma 2 (Google's open medical model, E4B, 4-bit) running on an ordinary CPU, scored on standard medical exam
+datasets. Every answer is saved for audit in `evaluation/benchmarks/*-trace.jsonl`.
+
+| Benchmark | What it is | n | Accuracy (95% CI) | Naive baseline |
+|---|---|---|---|---|
+| MedQA | US medical licensing exam (4 options) | 1,273 (full test set) | **65.4%** (62.8–68.0) | 27.7% |
+| PubMedQA | Research-paper questions (yes/no/maybe) | 1,000 (all labelled) | **71.5%** (68.6–74.2) | 55.2% |
+| MedMCQA | Indian AIIMS / NEET-PG entrance questions (4 options) | 500 | **55.2%** (50.8–59.5) | 32.0% |
+
+The naive baseline always picks the most common answer. The point: a small 4-bit model on a CPU, with no GPU,
+scores above the ~60% pass mark used to describe US licensing-exam performance.
 
 ## Limits (say these out loud in a viva)
-- NHANES is US data. Indian validation would need Indian data (for example, LASI).
-- Labels are "a doctor told you that you have…", so undiagnosed people count as negatives.
-- Free-tier LLMs have daily limits, and MedGemma needs its own server (about 6 GB of RAM), so it is optional in the deployed app.
-- It is not a medical device and has not been clinically validated.
+- NHANES is US data. Indian validation needs Indian data (LASI, ICMR-INDIAB).
+- Labels are "a doctor told you…", so undiagnosed people count as negatives.
+- Free-tier LLMs have daily limits (the app falls back to rules); MedGemma needs its own server (~6 GB RAM).
+- Not a medical device and not clinically validated.
 
 ## Where things are
 `cliniq/` backend (FastAPI) · `ml/` training · `frontend/` app (Next.js) · `evaluation/` all results as JSON · `tests/`

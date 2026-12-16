@@ -6,7 +6,7 @@ import Link from "next/link";
 import { Loader2, Lock } from "lucide-react";
 import { api, auth } from "@/lib/api";
 import { useLang } from "@/lib/strings";
-import Asha from "@/components/cliniq/Asha";
+import Sakhi from "@/components/cliniq/Sakhi";
 
 function LoginInner() {
   const { t } = useLang();
@@ -41,7 +41,7 @@ function LoginInner() {
     <div className="mx-auto grid min-h-[75vh] max-w-md place-items-center">
       <div className="panel w-full space-y-6 p-7 animate-fadeUp">
         <div className="flex flex-col items-center gap-3 text-center">
-          <Asha size={64} />
+          <Sakhi size={64} />
           <h1 className="text-2xl font-bold tracking-tight">{mode === "signup" ? t("signUp") : t("signIn")}</h1>
           <p className="text-sm text-muted-foreground">{t("authWhy")}</p>
         </div>

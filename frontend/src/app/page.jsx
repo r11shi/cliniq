@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { ArrowRight, FileSearch, FolderHeart, HeartPulse, Stethoscope } from "lucide-react";
 import { api } from "@/lib/api";
 import { useLang } from "@/lib/strings";
-import Asha from "@/components/cliniq/Asha";
+import Sakhi from "@/components/cliniq/Sakhi";
 import { Logo } from "@/components/AppShell";
 
 const LANGS = [["en", "EN"], ["hi", "हिं"], ["mr", "मरा"]];
@@ -34,11 +34,11 @@ export default function Landing() {
       </header>
 
       <section className="mx-auto flex max-w-3xl flex-col items-center px-5 pb-20 pt-10 text-center md:pt-16">
-        <Asha size={120} bob />
+        <Sakhi size={120} bob />
         <h1 className="mt-8 text-5xl font-semibold leading-[1.05] sm:text-7xl">
           Understand your <span className="text-primary">health report.</span>
         </h1>
-        <p className="mt-5 max-w-md text-lg text-muted-foreground">Asha explains it, checks your risk, and tells you which doctor to see.</p>
+        <p className="mt-5 max-w-md text-lg text-muted-foreground">Sakhi explains it, checks your risk, and tells you which doctor to see.</p>
         <div className="mt-8 flex flex-wrap justify-center gap-3">
           <Link href="/chat/" className="btn-primary h-12 px-7 text-[15px]">Check my report <ArrowRight className="size-4" /></Link>
           <Link href="/doctor/" className="btn-ghost h-12 px-6 text-[15px]"><Stethoscope className="size-4" /> For doctors</Link>
@@ -52,7 +52,7 @@ export default function Landing() {
           [HeartPulse, "Act", "Your risk, and the right doctor."],
           [FolderHeart, "Track", "One record. Share by QR."],
         ].map(([Icon, title, body]) => (
-          <div key={title} className="panel p-7">
+          <div key={title} className="panel hover-lift p-7">
             <span className="grid size-12 place-items-center rounded-2xl bg-accent"><Icon className="size-6 text-primary" /></span>
             <h3 className="mt-5 text-2xl font-semibold">{title}</h3>
             <p className="mt-1 text-muted-foreground">{body}</p>
@@ -63,8 +63,8 @@ export default function Landing() {
       <section className="mx-auto max-w-5xl px-5 py-20">
         <div className="grid gap-8 rounded-[36px] bg-primary px-8 py-12 text-center text-primary-foreground md:grid-cols-3">
           {[
-            [auc ? auc.toFixed(2) : "0.94", "diabetes screening accuracy (AUROC)"],
-            ["17,961", "real people behind the models"],
+            [auc ? auc.toFixed(2) : "0.92", "diabetes screening accuracy (AUROC)"],
+            ["29,951", "real people behind the models"],
             ["0", "made-up numbers"],
           ].map(([n, l]) => (
             <div key={l}>
