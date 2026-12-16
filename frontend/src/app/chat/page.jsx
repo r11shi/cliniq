@@ -498,8 +498,8 @@ function ChatInner() {
   ];
 
   return (
-    <div className="grid gap-6 xl:grid-cols-[1fr_300px]">
-      <div className="flex min-h-[calc(100vh-8rem)] flex-col">
+    <div className="grid min-w-0 grid-cols-1 gap-6 xl:grid-cols-[1fr_300px]">
+      <div className="flex min-h-[calc(100vh-8rem)] min-w-0 flex-col">
         <div className="mb-3 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 text-sm">
             <span className="size-2 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.8)]" />
@@ -522,7 +522,7 @@ function ChatInner() {
             </Bubble>
           )}
           {error && <p className="rounded-xl bg-red-500/10 p-3 text-sm text-red-400">{error}</p>}
-          <div ref={endRef} />
+          <div ref={endRef} className="scroll-mb-44 lg:scroll-mb-28" />
         </div>
         <div className="sticky bottom-16 z-20 lg:bottom-4">
           <div className="flex items-end gap-2 rounded-[22px] border border-border bg-card/95 p-2 shadow-2xl backdrop-blur">

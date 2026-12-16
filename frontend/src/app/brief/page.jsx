@@ -36,7 +36,7 @@ function BriefInner() {
     });
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[1fr_300px]">
+    <div className="grid min-w-0 grid-cols-1 gap-6 lg:grid-cols-[1fr_300px]">
       <div className="space-y-6">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>

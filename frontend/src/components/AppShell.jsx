@@ -75,7 +75,7 @@ export default function AppShell({ children }) {
             ))}
           </div>
         </header>
-        <main className="mx-auto w-full max-w-[1240px] flex-1 p-4 pb-24 md:p-8">{children}</main>
+        <main className="mx-auto w-full min-w-0 max-w-[1240px] flex-1 overflow-x-clip p-4 pb-24 md:p-8">{children}</main>
         <nav className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 border-t bg-background/95 backdrop-blur lg:hidden">
           {NAV.map(({ href, label, icon: Icon }) => (
             <Link key={href} href={href} className={`flex flex-col items-center gap-0.5 py-2 text-[10px] ${active(href) ? "text-foreground" : "text-muted-foreground"}`}>
