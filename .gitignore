@@ -12,3 +12,4 @@ cdc-data.csv
 
 worker-upload/
 data/nhanes/
+frontend/node_modules/

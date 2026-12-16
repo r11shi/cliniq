@@ -26,9 +26,9 @@ export default function RiskTable({ assessment, compact = false }) {
       )}
       <div className="grid gap-3 sm:grid-cols-2">
         {assessment.conditions.map((c) => (
-          <div key={c.condition} className="rounded-xl border bg-card p-4">
+          <div key={c.condition} className="panel p-4">
             <div className="flex items-center justify-between gap-2">
-              <span className="font-medium">{c.label}</span>
+              <span className="font-medium">{t(`c_${c.condition}`)}</span>
               <span className={`rounded-md px-2 py-0.5 text-xs font-medium ${STATUS[c.status]}`}>{label[c.status]}</span>
             </div>
             <div className="mt-3 flex items-baseline gap-2">

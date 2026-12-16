@@ -1,0 +1,68 @@
+"""Engine tests: no network, no language model."""
+from fastapi.testclient import TestClient
+
+from cliniq import guidelines, redflags, reports, risk
+from cliniq.main import app
+from cliniq.verifier import verify
+
+
+def test_red_flags_multilingual():
+    assert redflags.evaluate(set(), {}, ["my left arm feels numb and speech is slurred"])["level"] == "emergency"
+    assert redflags.evaluate(set(), {}, ["सीने में दर्द है और पसीना आ रहा है"])["level"] == "emergency"
+    assert redflags.evaluate(set(), {}, ["मला छातीत दुखत आहे"])["level"] == "urgent"
+    assert redflags.evaluate(set(), {}, ["I have a mild cough"])["level"] == "none"
+
+
+def test_red_flags_from_values():
+    assert redflags.evaluate(set(), {"sbp": 186, "dbp": 100}, [])["level"] == "urgent"
+    assert redflags.evaluate({"confusion"}, {"glucose": 45}, [])["level"] == "emergency"
+
+
+def test_guidelines():
+    levels = {f["feature"]: f["level"] for f in guidelines.interpret({"hba1c": 6.0, "sbp": 132, "dbp": 70})}
+    assert levels == {"hba1c": "borderline", "sbp": "high"}
+
+
+def test_report_units_and_exclusions():
+    text = "HbA1c : 7.4 %\nTotal Cholesterol 6.2 mmol/L\nNon-HDL Cholesterol 160 mg/dl\nHDL Cholesterol 0.9 mmol/L\nSerum Creatinine 97 umol/L\nPlatelet count 2.5 lakhs/cumm\nBP: 150/95"
+    v = {k: x["value"] for k, x in reports.parse_text(text).items()}
+    assert v == {"hba1c": 7.4, "total_chol": 240, "hdl": 35, "creatinine": 1.1, "platelets": 250.0, "sbp": 150.0, "dbp": 95.0}
+
+
+def test_verifier():
+    facts = [{"id": "F1", "text": "HbA1c: 7.4 %"}, {"id": "F2", "text": "HDL cholesterol: 38 mg/dL"}]
+    out = verify([
+        {"text": "HDL is 38 mg/dL. [F2]", "cites": []},
+        {"text": "HbA1c is 9.1%", "cites": ["F1"]},
+        {"text": "Take metformin 500 mg", "cites": ["F1"]},
+        {"text": "You have diabetes", "cites": ["F1"]},
+        {"text": "Unsupported claim", "cites": []},
+    ], facts)
+    assert [s["text"] for s in out["sentences"]] == ["HDL is 38 mg/dL."]
+    assert sorted(d["reason"] for d in out["dropped"]) == sorted(
+        ["unsupported number 9.1", "medication dose", "definitive diagnosis wording", "no citation"])
+
+
+def test_risk_and_questions():
+    values = {"age": 58, "male": 1, "hba1c": 7.4, "sbp": 150, "dbp": 95}
+    a = risk.assess(values)
+    diabetes = next(c for c in a["conditions"] if c["condition"] == "diabetes")
+    assert diabetes["probability"] > 0.5 and diabetes["status"] == "flagged"
+    qs = risk.next_questions(values)
+    assert qs and qs[0]["information_gain"] >= qs[-1]["information_gain"]
+    assert not risk.assess({"male": 1})["ready"]
+
+
+def test_api_flow_without_llm(monkeypatch):
+    for key in ("GEMINI_API_KEY", "GROQ_API_KEY", "OPENROUTER_API_KEY", "MEDGEMMA_URL"):
+        monkeypatch.delenv(key, raising=False)
+    c = TestClient(app)
+    sid = c.post("/api/sessions", json={"language": "mr"}).json()["id"]
+    v = c.post(f"/api/sessions/{sid}/profile", json={"age": 61, "male": True}).json()
+    assert v["questions"] and v["questions"][0]["text"] != v["questions"][0]["question"]  # Marathi wording
+    v = c.post(f"/api/sessions/{sid}/message", json={"text": "तोंड वाकडे झाले आहे"}).json()
+    assert v["safety"]["level"] == "emergency" and v["note"]
+    assert c.post(f"/api/sessions/{sid}/summary").status_code == 503
+    token = c.post(f"/api/sessions/{sid}/share").json()["token"]
+    shared = c.get(f"/api/shared/{token}").json()
+    assert shared["id"] is None and shared["safety"]["level"] == "emergency"

@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Mic, MicOff } from "lucide-react";
 import { useLang } from "@/lib/strings";
 
@@ -10,7 +10,8 @@ export default function Voice({ onText }) {
   const { lang, t } = useLang();
   const [on, setOn] = useState(false);
   const rec = useRef(null);
-  const Supported = typeof window !== "undefined" && (window.SpeechRecognition || window.webkitSpeechRecognition);
+  const [Supported, setSupported] = useState(null);
+  useEffect(() => setSupported(() => window.SpeechRecognition || window.webkitSpeechRecognition || null), []);
   if (!Supported) return null;
   const toggle = () => {
     if (on) {

@@ -358,6 +358,30 @@ def brief(sid: str, request: Request):
     return view(state)
 
 
+class Question(BaseModel):
+    text: str = Field(min_length=1, max_length=600)
+
+
+@app.post("/api/sessions/{sid}/ask")
+def ask(sid: str, body: Question, request: Request):
+    """A question after the check-up, answered from this person's facts plus cited general knowledge."""
+    state = load(sid)
+    values = plain_values(state)
+    safety = redflags.evaluate(set(state["acute"]), values, state["texts"] + [body.text])
+    throttle(request)
+    facts = facts_for(state)
+    try:
+        result = agent.answer_question(facts, body.text, state["language"])
+    except router.NoModel as error:
+        raise HTTPException(503, f"No language model is available right now ({error}).")
+    state.setdefault("qa", []).append({"q": body.text, "a": result, "at": now()})
+    if safety["level"] != "none" and set(redflags.detect(body.text)) - set(state["acute"]):
+        state["texts"].append(body.text)
+    store().put(state)
+    return {"answer": {**result, "facts": facts + [{"id": "G", "text": "General health education", "source": "model knowledge"}]},
+            "safety": view(state)["safety"]}
+
+
 @app.post("/api/sessions/{sid}/share")
 def share(sid: str):
     state = load(sid)

@@ -9,7 +9,7 @@ const p1 = (x) => (x === undefined || x === null ? "—" : `${(x * 100).toFixed(
 
 function Table({ head, rows }) {
   return (
-    <div className="overflow-x-auto rounded-xl border bg-card">
+    <div className="overflow-x-auto panel">
       <table className="w-full text-sm">
         <thead className="bg-muted/50 text-left text-xs uppercase tracking-wide text-muted-foreground">
           <tr>{head.map((h) => <th key={h} className="px-3 py-2 font-medium">{h}</th>)}</tr>

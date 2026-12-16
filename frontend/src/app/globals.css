@@ -85,9 +85,9 @@
 
 .dark {
   /* DARK MODE VARS */
-  --background: #09090b;
+  --background: #000000;
   --foreground: #fafafa;
-  --card: #18181b;
+  --card: #111113;
   --card-foreground: #fafafa;
   --popover: #18181b;
   --popover-foreground: #fafafa;
@@ -100,7 +100,7 @@
   --accent: #27272a;
   --accent-foreground: #fafafa;
   --destructive: #dc2626;
-  --border: #27272a;
+  --border: #232326;
   --input: #27272a;
   --ring: #10b981;
   --chart-1: #10b981;
@@ -189,4 +189,16 @@
   .stagger>*:nth-child(8) {
     animation-delay: 0.32s;
   }
+}
+@layer utilities {
+  .panel { @apply rounded-[22px] border border-border bg-card; }
+  .chip { @apply inline-flex items-center gap-1.5 rounded-full border border-border bg-muted/60 px-3 py-1 text-[12px] font-medium; }
+  .btn-primary { @apply inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-foreground px-4 text-[14px] font-semibold text-background transition active:scale-[0.98] disabled:opacity-40; }
+  .btn-ghost { @apply inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-border px-4 text-[14px] font-medium transition hover:bg-muted disabled:opacity-40; }
+  .label-caps { @apply text-[11px] font-bold uppercase tracking-[0.08em] text-muted-foreground; }
+  .scrollbar-hide::-webkit-scrollbar { display: none; }
+}
+@media print {
+  aside, nav, .no-print { display: none !important; }
+  body { background: white; color: black; }
 }

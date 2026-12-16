@@ -16,7 +16,7 @@ export default function Findings({ findings, guidelines }) {
   return (
     <section className="space-y-3">
       <h3 className="font-semibold">{t("findings")}</h3>
-      <ul className="divide-y rounded-xl border bg-card">
+      <ul className="divide-y panel">
         {findings.map((f, i) => (
           <li key={i} className="flex items-start gap-3 p-3 text-sm">
             <span className={`mt-0.5 shrink-0 rounded-md px-2 py-0.5 text-xs font-medium ${TONE[f.level]}`}>{f.level}</span>

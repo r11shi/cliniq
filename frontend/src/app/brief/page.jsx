@@ -52,14 +52,14 @@ function BriefInner() {
         </div>
         <Safety safety={view.safety} />
         {view.complaint && (
-          <section className="rounded-xl border bg-card p-4 text-sm">
+          <section className="panel p-4 text-sm">
             <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Patient&apos;s own words</p>
             <p className="mt-1 whitespace-pre-line">{view.complaint}</p>
             {view.complaint_en && view.language !== "en" && <p className="mt-2 text-muted-foreground">Translation: {view.complaint_en}</p>}
           </section>
         )}
         {view.brief ? (
-          <section className="rounded-xl border bg-card p-5">
+          <section className="panel p-5">
             <Grounded result={view.brief} sections />
           </section>
         ) : (
@@ -67,7 +67,7 @@ function BriefInner() {
         )}
         <Findings findings={view.findings} guidelines={meta?.guidelines} />
         <RiskTable assessment={view.assessment} />
-        <section className="space-y-3 rounded-xl border bg-card p-5 print:hidden">
+        <section className="space-y-3 panel p-5 print:hidden">
           <h3 className="font-semibold">Clinician notes</h3>
           {view.notes.map((n, i) => (
             <div key={i} className="rounded-lg bg-muted/60 p-3 text-sm">

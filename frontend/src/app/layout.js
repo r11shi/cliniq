@@ -1,22 +1,21 @@
 import "./globals.css";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { LanguageProvider } from "@/lib/strings";
-import Header from "@/components/Header";
+import AppShell from "@/components/AppShell";
 
 export const metadata = {
-  title: "ClinIQ — Pre-consultation clinical copilot",
+  title: "ClinIQ — Understand your report. Prepare for your doctor.",
   description:
-    "Lab report + symptoms in English, Hindi or Marathi → red flags, guideline findings, calibrated risk estimates and a cited doctor brief.",
+    "Chat in English, Hindi or Marathi. Upload a lab report. ClinIQ checks warning signs, explains your values, asks the questions your doctor will ask, and hands your doctor a brief where every line is sourced.",
 };
 
 export default function RootLayout({ children }) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className="antialiased min-h-screen">
-        <ThemeProvider attribute="class" defaultTheme="light" enableSystem>
+      <body className="min-h-screen font-sans antialiased">
+        <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false}>
           <LanguageProvider>
-            <Header />
-            <main className="mx-auto max-w-6xl px-4 pb-24 pt-6 sm:px-6">{children}</main>
+            <AppShell>{children}</AppShell>
           </LanguageProvider>
         </ThemeProvider>
       </body>

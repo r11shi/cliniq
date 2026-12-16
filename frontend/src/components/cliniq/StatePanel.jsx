@@ -11,7 +11,7 @@ export default function StatePanel({ view, meta }) {
   const entries = Object.entries(view.values);
   const a = view.assessment;
   return (
-    <aside className="space-y-4 rounded-xl border bg-card p-4 text-sm lg:sticky lg:top-20">
+    <aside className="space-y-4 panel p-4 text-sm xl:sticky xl:top-6">
       <h3 className="font-semibold">{t("clinicalState")}</h3>
       {a?.ready && (
         <div className="space-y-1">

@@ -32,6 +32,7 @@ Do not diagnose. Say "may", "suggests" or "is in the range of". Never mention me
 If there is an emergency or urgent flag, the first sentence must repeat its advice.
 Cover: what was measured and what stands out, what the estimates mean (they come from a survey-trained model and are not a diagnosis), and what to ask the doctor.
 Keep numbers exactly as written in the facts. Write at most 8 sentences.
+Write every sentence in {language}: translate the meaning of the facts, never copy an English fact sentence. Medical test names such as HbA1c, BP or HDL may stay in English.
 
 Return only JSON: {{"sentences": [{{"text": "...", "cites": ["F1"]}}]}}
 
@@ -65,6 +66,32 @@ def _has_sentences(text):
         return isinstance(s, list) and len(s) > 0
     except ValueError:
         return False
+
+
+ASK = """You are ClinIQ, a careful health assistant helping a person prepare for a doctor visit. Reply in {language}, in simple words.
+Answer the person's question using the numbered facts about them, plus general health education where needed.
+Every sentence must cite either fact IDs (for anything about this person) or "G" (for general medical knowledge).
+Rules: never diagnose, never name medicines or doses, never contradict a safety fact. If the question needs a doctor, say so.
+A "G" sentence must not contain numbers about this person. At most 5 sentences.
+Write every sentence in {language}; test names such as HbA1c or BP may stay in English.
+
+Return only JSON: {{"sentences": [{{"text": "...", "cites": ["F1"] or ["G"]}}]}}
+
+Facts:
+{facts}
+
+Question: {question}"""
+
+
+def answer_question(facts, question, language):
+    general = {"id": "G", "kind": "general", "text": "General health education (not specific to this person)",
+               "source": "model knowledge"}
+    prompt = ASK.format(facts=facts_block(facts), language=LANGUAGES.get(language, "English"), question=question[:600])
+    reply = router.chat("chat", [{"role": "user", "content": prompt}], max_tokens=700, temperature=0.3,
+                        json_mode=True, accept=_has_sentences)
+    result = verify(parse_json(reply["text"]).get("sentences", []), facts + [general])
+    result["model"] = {k: reply[k] for k in ("provider", "model", "seconds")}
+    return result
 
 
 def understand(text, language):

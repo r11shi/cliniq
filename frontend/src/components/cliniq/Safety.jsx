@@ -10,7 +10,7 @@ export default function Safety({ safety }) {
   return (
     <div
       role="alert"
-      className={`rounded-xl border-2 p-4 ${emergency ? "border-red-600 bg-red-50 text-red-950 dark:bg-red-950/40 dark:text-red-50" : "border-amber-500 bg-amber-50 text-amber-950 dark:bg-amber-950/30 dark:text-amber-50"}`}
+      className={`rounded-2xl border-2 p-3.5 shadow-xl ${emergency ? "border-red-600 bg-red-50 text-red-950 dark:bg-[#2a0a0a] dark:text-red-50" : "border-amber-500 bg-amber-50 text-amber-950 dark:bg-[#231a06] dark:text-amber-50"}`}
     >
       <div className="flex items-start gap-3">
         <AlertTriangle className="mt-0.5 size-5 shrink-0" />
@@ -33,7 +33,7 @@ export default function Safety({ safety }) {
               </a>
             </div>
           )}
-          <p className="text-xs opacity-75">Rule-based check, independent of the AI models. Detected: {safety.detected.join(", ") || "measured values"}.</p>
+          <p className="text-[11px] opacity-70">Rule-based check, independent of the AI models. Detected: {safety.detected.join(", ").replaceAll("_", " ") || "measured values"}.</p>
         </div>
       </div>
     </div>
