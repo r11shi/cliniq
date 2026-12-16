@@ -9,3 +9,5 @@ private/
 
 cdc-data.csv
 *-results.json
+
+worker-upload/

@@ -4,6 +4,14 @@ ClinIQ gives people with established heart failure, hypertension, diabetes, or a
 
 [Deploy application to Render](https://render.com/deploy?repo=https://github.com/r11shi/cliniq) · [MedGemma evaluation notebook](https://colab.research.google.com/github/r11shi/cliniq/blob/main/MedGemma.ipynb)
 
+## Patient chat
+
+Ask how a saved reading changed, what the clinician said, or what a supported health term means. For example, enter `Log my BP 130/80` to prepare a check-in and confirm the date and readings before saving. Answers link to source check-ins or a published reference. Patients can switch between the chat and check-ins without losing the open conversation. The conversation itself lives in the current page. The timeline and clinician notes persist in the database.
+
+MedGemma selects among bounded tools when configured and enabled by the patient. The browser displays measured values from SQL and predefined educational text attached to the selected reference. A rules route provides the same source-backed tools when the model is unavailable. The supported conditions remain blood pressure, diabetes, heart failure and stroke follow-up. Emergency phrase handling is limited and cannot determine the severity of a patient’s symptoms.
+
+See [INFERENCE.md](INFERENCE.md) for private credential setup, running the same medical benchmark on a Space or local GPU, and the workflow evaluation. Run `python train_topic.py` with `datasets` and `requirements.txt` installed to reproduce the English clarification model. In a grouped 746-train/184-test subset of [MedQuAD](https://huggingface.co/datasets/lavita/MedQuAD), it achieved 94.6% accuracy and 0.735 macro F1. The subset is imbalanced. At the 0.70 threshold it suggested a supported topic on 10 test questions and was correct on 7 of those. It helps present a topic for the patient to choose. The source lookup, patient data and clinical scope stay under the application's control.
+
 ## Run and demonstrate
 
 ```bash
@@ -44,7 +52,7 @@ flowchart TD
 
 1. Create a PostgreSQL database such as Neon and copy its TLS connection string into Render's `DATABASE_URL` secret. Deploy from the Blueprint. Render generates `RECORD_KEY`. Back this key up securely. Losing it makes existing check-in bodies unreadable. Keep it stable across deployments. Use the same settings in the operator environment when issuing clinician invites.
 2. The application can run with MedGemma locally. Accept the [Google model terms](https://huggingface.co/google/medgemma-2-E4B-it), install `requirements-med.txt`, authenticate with `hf auth login`, set `MED_LOCAL=1` and start the application in an environment sized for inference. `MED_REVISION` can pin a Hugging Face commit.
-3. For an eligible Hugging Face ZeroGPU Space, use Gradio with `space_app.py` as `app_file`. Upload `space_app.py`, `med.py`, `clinical.py`, the contents of `requirements-med.txt` plus `spaces` as the Space's `requirements.txt`, and `pydantic` if the base image does not include it. Set a Space secret `HF_TOKEN` with read access to the gated model and a random `MED_KEY` at least 32 characters long. Configure Render's `MED_SPACE` with the Space ID and set `MED_KEY` to the same value. If the Space requires authentication, set `HF_TOKEN` on Render with the appropriate access. The worker checks the shared secret before requesting a GPU. The free allocation is quota-limited and requires account eligibility. Follow [current ZeroGPU hosting rules](https://huggingface.co/docs/hub/spaces-zerogpu).
+3. For an eligible Hugging Face ZeroGPU Space, use Gradio with `space_app.py` as `app_file`. Run `python stage_space.py worker-upload` and upload the contents of that folder. Set a Space secret `HF_TOKEN` with read access to the gated model and a random `MED_KEY` at least 32 characters long. Configure Render's `MED_SPACE` with the Space ID and set `MED_KEY` to the same value. If the Space requires authentication, set `HF_TOKEN` on Render with the appropriate access. The worker checks the shared secret before requesting a GPU. The free allocation is quota-limited and requires account eligibility. Follow [current ZeroGPU hosting rules](https://huggingface.co/docs/hub/spaces-zerogpu).
 4. Use Colab for the notebook benchmark. Free Colab has variable GPU availability and restricts using its notebook runtime primarily through a web interface. [Colab FAQ](https://research.google.com/colaboratory/faq.html)
 
 The deployment configurations are provided for a de-identified pilot. The hosted Render, PostgreSQL and ZeroGPU combination requires account setup and has not been smoke-tested here.

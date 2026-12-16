@@ -51,7 +51,17 @@ with tempfile.TemporaryDirectory() as temp, sync_playwright() as pw:
         page.fill('[name="email"]', "patient@example.test")
         page.fill('[name="password"]', PW)
         page.click("#auth-submit")
+        page.wait_for_selector("#buddy")
+        page.fill("#question","What does HbA1c mean?")
+        page.click("#send-question")
+        page.locator("#chat-log a").wait_for()
+        assert "niddk.nih.gov" in page.locator("#chat-log a").get_attribute("href")
+        page.fill("#question","Log my BP 130/80")
+        page.click("#send-question")
+        page.get_by_role("button",name="Review check-in").click()
         page.wait_for_selector("#checkin")
+        assert page.input_value('input[name="systolic"]')=="130"
+        assert page.request.get(URL+"/api/timeline").json()==[]
         assert page.locator("#topic option").count() == 4
         page.select_option("#topic","bp")
         page.fill('input[name="date"]',"2026-01-01")
@@ -81,6 +91,21 @@ with tempfile.TemporaryDirectory() as temp, sync_playwright() as pw:
         id=page.request.get(URL+"/api/timeline").json()[0]["id"]
         brief=page.request.get(URL+f"/api/checkins/{id}/brief").json()
         assert brief["comparison"]["systolic"]["delta"]==5
+        page.click("#show-chat")
+        page.fill("#question","How has my blood pressure changed?")
+        page.click("#send-question")
+        page.locator(".chat-answer").last.get_by_text("(Change +5)",exact=False).wait_for()
+        entries=page.locator(".chat-answer").last.locator(".chat-sources button")
+        assert entries.count()==2
+        entries.last.click()
+        page.locator("#brief").get_by_text("First record",exact=True).wait_for()
+        assert doctor.post("/api/chat",data={"question":"What does A1c mean?"}).status==403
+        reply=stranger.post("/api/chat",data={"question":"How has my blood pressure changed?"}).json()
+        assert reply["tool"]=="no_records" and reply["sources"]==[]
+        reply=page.request.post(URL+"/api/chat",data={"question":"What did my doctor say?"}).json()
+        assert reply["feedback"][0]["text"]=="Bring the home reading log."
+        reply=page.request.post(URL+"/api/chat",data={"question":"I have chest pressure now","use_model":True}).json()
+        assert reply["tool"]=="emergency" and reply["engine"]=="rules"
         assert "survey" not in brief and "research" not in brief
         assert doctor.get(f"/api/checkins/{id}/brief").json()["survey"]["n"]==53328
         assert page.request.post(URL+f"/api/checkins/{id}/agenda",data={"consent":True}).status==503

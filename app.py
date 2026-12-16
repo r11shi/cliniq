@@ -2,7 +2,6 @@
 import datetime as dt
 import hashlib
 import hmac
-import json
 import os
 import re
 import secrets
@@ -12,6 +11,7 @@ from collections import OrderedDict
 from contextlib import asynccontextmanager
 from functools import lru_cache
 from pathlib import Path
+from typing import Literal
 
 from fastapi import Depends, FastAPI, HTTPException, Request, Response
 from fastapi.exceptions import RequestValidationError
@@ -19,8 +19,10 @@ from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
+from buddy import bp_draft, choose_local, execute, plan_input, safety, valid_plan
 from clinical import Checkin, evidence, handoff, research, survey_results, verify_agenda
 from records import Database, digest
+from topic_model import topic_suggestion
 
 @asynccontextmanager
 async def lifespan(_app):
@@ -291,18 +293,8 @@ def agenda(id: str,body: Consent,user=Depends(actor)):
         row=visible_checkin(query,id,user)
         current=dict(id=id,created=row["created"],**database().decrypt(row["payload"]))
         data=evidence(current,database().timeline(query,row["patient"],50))
-    if not MODEL_LOCK.acquire(False):
-        reject(429,"Model busy. Try again shortly.")
     try:
-        if os.getenv("MED_LOCAL")=="1":
-            from med import agenda as generate_agenda
-            result=generate_agenda(data)
-        elif space:=os.getenv("MED_SPACE"):
-            from gradio_client import Client
-            result=Client(space,token=os.getenv("HF_TOKEN"),verbose=False).submit(
-                json.dumps(data,ensure_ascii=False),os.environ["MED_KEY"],api_name="/agenda").result(timeout=120)
-        else:
-            reject(503,"MedGemma is unavailable. The saved brief is ready to use.")
+        result=invoke_model("agenda",data)
         items=verify_agenda(data,result)
         with database().connect() as query:
             visible_checkin(query,id,user)
@@ -311,7 +303,80 @@ def agenda(id: str,body: Consent,user=Depends(actor)):
         raise
     except Exception:
         reject(502,"MedGemma did not return a verified agenda. The saved brief is ready to use.")
+
+def model_enabled():
+    return os.getenv("MED_LOCAL")=="1" or bool(os.getenv("MED_SPACE") and os.getenv("MED_KEY"))
+
+def invoke_model(mode, data):
+    if not model_enabled():
+        reject(503,"MedGemma is unavailable. The saved brief is ready to use.")
+    if not MODEL_LOCK.acquire(False):
+        reject(429,"Model busy. Try again shortly.")
+    try:
+        if os.getenv("MED_LOCAL")=="1":
+            from med import agenda as generate_agenda, chat_plan
+            return generate_agenda(data) if mode=="agenda" else chat_plan(data)
+        from inference_client import space_predict
+        payload = data if mode=="agenda" else {"mode":"chat_plan","data":data}
+        return space_predict(payload,timeout=90)
     finally:
         MODEL_LOCK.release()
+
+Topic = Literal["heart","stroke","bp","diabetes"]
+
+class Question(BaseModel):
+    question: str = Field(min_length=1,max_length=1200)
+    language: Literal["en","hi","mr"]="en"
+    topic: Topic | None=None
+    previous_topic: Topic | None=None
+    use_model: bool=False
+
+@app.get("/api/chat/config")
+def chat_config(user=Depends(actor)):
+    patient(user)
+    return {"medgemma":model_enabled()}
+
+@app.post("/api/chat")
+def chat(body: Question,user=Depends(actor)):
+    owner=patient(user)
+    question=body.question.strip()
+    if not question:
+        reject(422,"Enter a question.")
+    throttle(("chat",owner),60,window=300)
+    forced=safety(question)
+    if forced:
+        return execute(dict(tool=forced,topic=None,card=None),[],body.language) | {"engine":"rules"}
+    draft=bp_draft(question,body.topic or body.previous_topic)
+    if draft:
+        return dict(tool="prepare_bp",topic="bp",draft=draft,sources=[],engine="rules")
+    local=choose_local(question,body.topic,body.previous_topic)
+    engine="rules"
+    plan=local
+    model_status=None
+    if body.use_model and model_enabled():
+        try:
+            throttle(("chat-model",owner),6)
+            # Personal records and clinician notes are fetched after route selection.
+            _,explicit,data=plan_input(question,body.language,body.topic,body.previous_topic)
+            answer=valid_plan(question,invoke_model("chat_plan",data),local,explicit)
+            if answer is not None:
+                plan=answer
+                engine="medgemma"
+            else:
+                model_status="fallback"
+        except Exception:
+            model_status="fallback"
+    elif body.use_model:
+        model_status="unavailable"
+    history=[]
+    if plan["tool"] in ("latest","compare","feedback"):
+        with database().connect() as query:
+            history=database().timeline(query,owner)
+    reply=execute(plan,history,body.language)
+    if reply["tool"]=="clarify" and body.language=="en" and plan["topic"] is None:
+        suggestion=topic_suggestion(question)
+        if suggestion:
+            reply["suggested_topic"]=suggestion
+    return reply | {"engine":engine,"model_status":model_status}
 
 app.mount("/",StaticFiles(directory=Path(__file__).parent/"web",html=True),name="web")

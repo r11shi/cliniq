@@ -63,6 +63,7 @@ function syncLabels() {
   for (const option of $("#topic").options) option.textContent = t(option.value);
   for (const label of document.querySelectorAll("[data-field]")) label.textContent = t(label.dataset.field);
   if (state.user) renderTimeline();
+  if (state.user?.role === "patient") updateChatLabels();
 }
 
 function showAuth() {
@@ -108,7 +109,10 @@ function renderTimeline() {
   list.replaceChildren();
   if (state.rows.length === 0) node("p", t("empty"), list, "caption");
   for (const row of state.rows) {
-    const item = button(t(row.topic), list, () => loadBrief(row.id), "list-entry");
+    const item = button(t(row.topic), list, () => {
+      if (state.user.role === "patient") switchPatientView("records");
+      return loadBrief(row.id);
+    }, "list-entry");
     item.setAttribute("aria-pressed", row.id === state.selected);
     node("span", formatDate(row.date), item);
   }
@@ -174,7 +178,17 @@ async function openWorkspace(user) {
   $("#workspace").hidden = false;
   $("#logout").hidden = false;
   const own = user.role === "patient";
-  $("#checkin").hidden = !own;
+  $("#patient-nav").hidden = !own;
+  resetChat();
+  if (own) {
+    switchPatientView("chat");
+    api("chat/config").then(result => {
+      if (state.user === user) configureChatModel(result.medgemma);
+    }).catch(() => {});
+  } else {
+    $("#checkin").hidden = true;
+    $("#buddy").hidden = true;
+  }
   $("#sharing").hidden = !own;
   $("#panel").hidden = own;
   syncLabels();
@@ -252,7 +266,7 @@ function addFeedback(container, row) {
 function renderBrief() {
   const row = state.rows.find(record => record.id === state.selected);
   const container = $("#brief");
-  container.hidden = !row;
+  container.hidden = !row || (state.user?.role === "patient" && !$("#buddy").hidden);
   container.replaceChildren();
   if (!row) return;
   node("p", t(row.topic) + " · " + formatDate(row.date), container, "eyebrow");
@@ -317,6 +331,7 @@ $("#auth-form").onsubmit = event => {
 $("#logout").onclick = () => run(async () => {
   await api("logout", {});
   state.user = null;
+  resetChat();
   state.rows = [];
   state.selected = "";
   state.agenda = null;
@@ -407,4 +422,6 @@ $("#language").onchange = () => {
 for (const topic of Object.keys(topics)) node("option", "", $("#topic")).value = topic;
 syncLabels();
 resetCheckin();
-api("me").then(openWorkspace, showAuth).catch(error => status(error.message));
+window.addEventListener("DOMContentLoaded", () => {
+  api("me").then(openWorkspace, showAuth).catch(error => status(error.message));
+});

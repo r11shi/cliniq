@@ -7,7 +7,7 @@ import gradio as gr
 import spaces
 
 os.environ["CLINIQ_DEVICE"] = "cuda"
-from med import agenda, load
+from med import agenda, answer_exam_batch, chat_plan, load
 
 KEY = os.environ["MED_KEY"]
 if len(KEY) < 32:
@@ -16,6 +16,10 @@ load()
 
 @spaces.GPU(duration=60)
 def infer(data):
+    if data.get("mode")=="benchmark":
+        return answer_exam_batch(data["items"])
+    if data.get("mode")=="chat_plan":
+        return chat_plan(data["data"])
     return agenda(data)
 
 def process(payload, credential):
@@ -26,7 +30,7 @@ def process(payload, credential):
     try:
         return infer(json.loads(payload))
     except Exception:
-        raise gr.Error("Agenda unavailable.")
+        raise gr.Error("Model unavailable.")
 
 demo = gr.Interface(fn=process,inputs=[gr.Textbox(label="Evidence JSON"),
   gr.Textbox(label="Worker key",type="password")],outputs=gr.JSON(),

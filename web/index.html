@@ -7,6 +7,7 @@
 <link rel="stylesheet" href="/style.css">
 <script src="/i18n.js" defer></script>
 <script src="/app.js" defer></script>
+<script src="/buddy-ui.js" defer></script>
 </head>
 <body>
 <header class="masthead">
@@ -37,8 +38,37 @@
   <div id="workspace" hidden>
     <p class="eyebrow" id="identity"></p>
     <h1 id="title"></h1>
+    <nav id="patient-nav" class="view-tabs" aria-label="Patient workspace" hidden>
+      <button id="show-chat" type="button" data-copy="ask" aria-pressed="true"></button>
+      <button id="show-records" type="button" data-copy="myRecords" aria-pressed="false"></button>
+    </nav>
     <div class="workspace-grid">
       <div id="primary-column">
+        <section id="buddy" class="card chat-card" hidden>
+          <div class="chat-header">
+            <div><h2 data-copy="ask"></h2><p class="caption" data-copy="chatSubtitle"></p></div>
+            <button id="clear-chat" type="button" data-copy="clearChat" hidden></button>
+          </div>
+          <div id="chat-empty">
+            <h3 data-copy="askHeading"></h3>
+            <div id="chat-examples" class="chat-examples"></div>
+          </div>
+          <div id="chat-log" role="log" aria-live="polite"></div>
+          <p class="caption" id="chat-progress" role="status" hidden></p>
+          <form id="chat-form">
+            <label class="sr-only" for="question" data-copy="question"></label>
+            <textarea id="question" name="question" maxlength="1200" rows="2" required></textarea>
+            <div class="composer-actions">
+              <select id="chat-topic" data-label="condition"></select>
+              <button type="button" id="chat-dictate" data-copy="voice"></button>
+              <button class="primary" id="send-question" data-copy="send"></button>
+            </div>
+          </form>
+          <label id="chat-consent" class="checkbox caption" hidden>
+            <input id="chat-model" type="checkbox"><span data-copy="chatConsent"></span>
+          </label>
+          <p class="caption chat-mode" id="chat-mode"></p>
+        </section>
         <form id="checkin" class="card" hidden>
           <h2 data-copy="checkin"></h2>
           <div class="split">
