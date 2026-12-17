@@ -151,6 +151,12 @@ datasets. Every answer is saved for audit in `evaluation/benchmarks/*-trace.json
 | PubMedQA | Research-paper questions (yes/no/maybe) | 1,000 (all labelled) | **71.5%** (68.6–74.2) | 55.2% |
 | MedMCQA | Indian AIIMS / NEET-PG entrance questions (4 options) | 500 | **55.2%** (50.8–59.5) | 32.0% |
 
+**Is MedGemma in the live app? No.** The benchmarks test the model, not our app. MedGemma is wired in as an optional,
+self-hosted model (set `MEDGEMMA_URL`; it then writes the doctor brief first). We checked this end to end locally: it wrote the
+brief for sample report B in 238 seconds on 4 CPU cores and the fact checker kept all 28 sentences
+(`evaluation/medgemma-integration/brief-sample-B.json`). The free Render server has 512 MB of RAM and MedGemma needs about 6 GB,
+so the live app uses Google Gemini Flash-Lite with Gemma 4 as fallback.
+
 The naive baseline always picks the most common answer. The point: a small 4-bit model on a CPU, with no GPU,
 scores above the ~60% pass mark used to describe US licensing-exam performance.
 

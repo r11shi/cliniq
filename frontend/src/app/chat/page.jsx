@@ -503,7 +503,7 @@ function ChatInner() {
       )}
       <div className="min-h-0 flex-1 overflow-y-auto">
         <div className="mx-auto max-w-2xl space-y-4 px-4 py-5">
-          {view.safety.level !== "none" && <Safety safety={view.safety} />}
+          {view.safety.level !== "none" && <div className="sticky top-0 z-20"><Safety safety={view.safety} /></div>}
           {msgs.map((m, i) => {
             const node = render(m, i);
             const prev = msgs[i - 1];

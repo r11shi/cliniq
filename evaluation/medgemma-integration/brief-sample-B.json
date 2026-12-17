@@ -1,0 +1,29 @@
+{
+ "what": "Doctor brief written by MedGemma through the app's normal API (POST /api/sessions/{id}/brief) for sample-report-B",
+ "setup": "MedGemma 2 E4B Q4_K_M GGUF, llama.cpp server, 4 CPU threads; app run locally with MEDGEMMA_URL set and no other model",
+ "date": "2026-12-17",
+ "seconds": 239,
+ "model": {
+  "provider": "medgemma",
+  "model": "medgemma-2-e4b-it",
+  "seconds": 237.6
+ },
+ "grounding_rate": 1.0,
+ "sentences_kept": 28,
+ "sentences_dropped": 0,
+ "first_sentences": [
+  "The patient is a 52-year-old male.",
+  "The patient's body mass index is 28.4 kg/m².",
+  "The HbA1c is 7.6 %.",
+  "The blood glucose is 148 mg/dL.",
+  "Total cholesterol is 232 mg/dL.",
+  "HDL cholesterol is 36 mg/dL.",
+  "Triglycerides are 248 mg/dL.",
+  "Creatinine is 1.02 mg/dL.",
+  "Uric acid is 6.8 mg/dL.",
+  "ALT (SGPT) is 46 U/L.",
+  "Haemoglobin is 14.6 g/dL.",
+  "White blood cells are 8.2 ×10³/µL."
+ ],
+ "note": "A first attempt with the old 240 s limit timed out after 1,488 generated tokens (~6.4 tokens/s); the default limit is now 420 s."
+}

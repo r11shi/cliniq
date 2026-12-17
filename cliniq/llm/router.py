@@ -19,7 +19,7 @@ import httpx
 GEMINI_BASE = "https://generativelanguage.googleapis.com/v1beta/openai"
 TIMEOUT = float(os.getenv("LLM_TIMEOUT", "60"))
 # A CPU llama.cpp server writes ~5-10 tokens/s, so a brief can take a few minutes.
-MEDGEMMA_TIMEOUT = float(os.getenv("MEDGEMMA_TIMEOUT", "240"))
+MEDGEMMA_TIMEOUT = float(os.getenv("MEDGEMMA_TIMEOUT", "420"))  # CPU: a full brief takes ~4 minutes
 _cool = {}
 _lock = threading.Lock()
 

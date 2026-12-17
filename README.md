@@ -50,7 +50,7 @@ flowchart LR
 | Component | Role | Why |
 |---|---|---|
 | **LLM router** (Gemini 3.5/3.1 Flash-Lite, Gemma 4, Groq, OpenRouter, MedGemma) | Understands Hindi/Marathi/English, writes explanations | Tries models in order and falls through on 503/429/unparseable output. Every reply records which model wrote it |
-| **MedGemma 2** (optional, `MEDGEMMA_URL`) | First choice for the doctor brief and report photos | Medical-domain model, self-hosted with llama.cpp |
+| **MedGemma 2** (optional, `MEDGEMMA_URL`) | First choice for the doctor brief when connected; not on the free live server (needs ~6 GB RAM) | Medical-domain model, self-hosted with llama.cpp; tested end to end locally (`evaluation/medgemma-integration/`) |
 | **Risk models** | Numbers | Trained on real data, calibrated, auditable. LLMs never produce probabilities |
 | **Red-flag engine** | Emergencies | Runs on raw words before any model. Model output can only add flags |
 | **Grounding verifier** | Trust | Drops sentences with no citation, numbers not in the cited fact, medicine doses, definitive diagnoses or garbled script |
